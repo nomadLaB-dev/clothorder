@@ -1,0 +1,1965 @@
+:root {
+  /* Surfaces */
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --sidebar-bg: #ffffff;
+
+  /* Text */
+  --text: #0f172a;
+  --text-secondary: #334155;
+  --muted: #64748b;
+
+  /* Borders & Shadows */
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sheet: 0 10px 30px rgba(15, 23, 42, 0.14);
+
+  /* Brand & Semantic */
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-soft: #eff6ff;
+  --primary-border: #bfdbfe;
+  --on-primary: #ffffff;
+
+  --ok: #15803d;
+  --ok-bg: #f0fdf4;
+  --ok-border: #bbf7d0;
+
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --warn-border: #fde68a;
+
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+
+  --info: #0369a1;
+  --info-bg: #f0f9ff;
+  --info-border: #bae6fd;
+
+  /* Role Pills */
+  --role-facility-bg: #e0f2fe;
+  --role-facility-fg: #0369a1;
+  --role-facility-border: #bae6fd;
+
+  --role-kitchen-bg: #ecfdf5;
+  --role-kitchen-fg: #047857;
+  --role-kitchen-border: #a7f3d0;
+
+  --role-owner-bg: #f3e8ff;
+  --role-owner-fg: #7e22ce;
+  --role-owner-border: #e9d5ff;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* ダークモードには対応しない（OS の設定に関わらず、常に、ライト） */
+  color-scheme: light;
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+/* ホーム画面は、縦スクロールのバーを見せない（ホイール・タッチでのスクロールは、できる） */
+html:has(.home-page) {
+  scrollbar-width: none;
+}
+
+html:has(.home-page)::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Noto Sans JP", "Yu Gothic UI",
+    "Yu Gothic", Meiryo, system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.3;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.num,
+.big-number,
+.grams,
+.kpi-value,
+.col-num,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   PC-First Desktop App Shell (Left Sidebar + Wide Main Canvas)
+   ============================================================ */
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  /* 上（ブランド）と下（ユーザー）は固定し、間のナビだけをスクロールさせる */
+  overflow: hidden;
+  z-index: 20;
+}
+
+.sidebar-brand {
+  flex-shrink: 0;
+  padding: 1.1rem 1rem 0.95rem;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  gap: 0.4rem;
+}
+
+.sidebar-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 800;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.sidebar-brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--primary);
+  color: var(--on-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.brand-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-symbol-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.brand-logo-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.sidebar-site {
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.85rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* スクロールバーを左側に出す（direction で反転し、中身は元の向きに戻す） */
+.sidebar-nav {
+  direction: rtl;
+}
+
+.sidebar-nav > * {
+  direction: ltr;
+}
+
+.nav-group {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.nav-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  padding: 0 0.6rem 0.25rem;
+  text-transform: uppercase;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.nav-link svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+
+.nav-link:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.nav-link[aria-current="page"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.nav-link[aria-current="page"] svg {
+  opacity: 1;
+}
+
+.nav-link .nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-footer {
+  flex-shrink: 0;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: grid;
+  gap: 0.6rem;
+}
+
+.sidebar-user {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.sidebar-user-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.sidebar-user-role {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.sidebar-user-link {
+  font-size: 0.78rem;
+  color: var(--primary);
+  text-decoration: underline;
+  width: fit-content;
+}
+
+.sidebar-credit {
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.app-main {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 2.5rem;
+  min-width: 0;
+}
+
+/* Legacy top-header fallback if referenced */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ============================================================
+   Cards, Layout Grids & Utilities
+   ============================================================ */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.4rem;
+  box-shadow: var(--shadow-card);
+}
+
+.card-subtle {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  flex-wrap: wrap;
+}
+
+.page-head-title {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.page-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.page-title-row-inline {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.page-title-row h1 {
+  margin: 0;
+}
+
+/* Tips: アイコンにホバー（またはフォーカス）すると、説明のミニモーダルが出る */
+.tip {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid var(--primary-border);
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  cursor: help;
+}
+
+.tip-trigger:hover,
+.tip-trigger:focus-visible {
+  background: var(--primary);
+  color: #fff;
+}
+
+.tip-pop {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: min(26rem, calc(100vw - 2rem));
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.12s ease, transform 0.12s ease, visibility 0.12s;
+  pointer-events: none;
+}
+
+.tip:hover .tip-pop,
+.tip:focus-within .tip-pop {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+@media print {
+  .tip {
+    display: none !important;
+  }
+}
+
+.page-subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.btn-group {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.inline-form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.inline-form .field {
+  margin-bottom: 0;
+}
+
+/* Multi-Column Desktop Grids */
+.split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21.5rem;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.sticky-panel {
+  position: sticky;
+  top: 1.25rem;
+}
+
+.cards-columns.kpi-strip,
+.cards-columns.split-layout {
+  /* 食札のページ: 上の指標カードと、下の 2 列を、同じ幅にそろえる */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.print-slot {
+  display: contents;
+}
+
+.print-summary {
+  align-self: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.print-summary strong {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+.cards-columns.split-layout > .stack > .card:first-child,
+.cards-side > .card:first-child {
+  /* 左の「刷り直しが必要な札」と、右の「いつから使う札か」の、初期の高さをそろえる（中身が増えれば、伸びる） */
+  min-height: 11.5rem;
+}
+
+.cards-side > .inline-form {
+  /* 高さに余裕があるとき、中身が縦に散らばらないよう、上に詰める */
+  align-content: flex-start;
+}
+
+.kpi-span-all {
+  grid-column: 1 / -1;
+}
+
+.cards-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-self: stretch;
+}
+
+.two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.three-col-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (max-width: 1120px) {
+  .split-layout,
+  .cards-columns.kpi-strip,
+  .cards-columns.split-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sticky-panel {
+    position: static;
+  }
+
+  .two-col-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 980px) {
+  .three-col-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* KPI Strip */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0.9rem;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 0.25rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+a.kpi-card:hover {
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow-card);
+}
+
+.kpi-card.ok {
+  border-left: 4px solid var(--ok);
+}
+
+.kpi-card.warn {
+  border-left: 4px solid var(--warn);
+  background: color-mix(in srgb, var(--warn-bg) 45%, var(--surface));
+}
+
+.kpi-card.danger {
+  border-left: 4px solid var(--danger);
+  background: color-mix(in srgb, var(--danger-bg) 55%, var(--surface));
+}
+
+.kpi-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.kpi-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.kpi-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Sticky Section Jump Bar */
+.section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0.6rem 0.85rem;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.section-nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.section-nav a:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Filter Bar & Chips */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.filter-search {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  min-width: 16rem;
+}
+
+.filter-search:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.filter-chip {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.filter-chip:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.filter-chip[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.filter-chip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Buttons, Links, Banners & Badges
+   ============================================================ */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 0.55rem 1.05rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--on-primary);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button.secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.button.secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.button.small {
+  padding: 0.32rem 0.7rem;
+  font-size: 0.82rem;
+  border-radius: var(--radius-sm);
+}
+
+.button.danger {
+  background: var(--surface);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.button.danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+
+.button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+a.link,
+.link {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+a.link:hover,
+.link:hover {
+  text-decoration: underline;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 0.9rem;
+  margin: 0 0 0.85rem;
+  font-size: 0.9rem;
+}
+
+.banner {
+  border-radius: var(--radius-md);
+  padding: 0.7rem 1rem;
+  margin: 0;
+  font-size: 0.92rem;
+  border: 1px solid var(--border);
+}
+
+.banner.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok-border);
+}
+
+.banner.info {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
+.banner.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn-border);
+}
+
+.banner.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.badge.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok-border);
+}
+
+.badge.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn-border);
+}
+
+.badge.danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.badge.info {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
+.badge.off {
+  background: var(--surface-subtle);
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+.badge.role-facility {
+  background: var(--role-facility-bg);
+  color: var(--role-facility-fg);
+  border-color: var(--role-facility-border);
+}
+
+.badge.role-kitchen {
+  background: var(--role-kitchen-bg);
+  color: var(--role-kitchen-fg);
+  border-color: var(--role-kitchen-border);
+}
+
+.badge.role-owner {
+  background: var(--role-owner-bg);
+  color: var(--role-owner-fg);
+  border-color: var(--role-owner-border);
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  min-width: 1.2rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.tags {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Tabs */
+.tabs {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  width: fit-content;
+}
+
+.tabs a {
+  padding: 0.38rem 0.9rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.tabs a:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.tabs a[aria-current="page"] {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ============================================================
+   Desktop Data Tables
+   ============================================================ */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table-wrap.sticky-head {
+  max-height: 72vh;
+  overflow: auto;
+}
+
+.table-wrap.sticky-head .table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-subtle);
+  box-shadow: inset 0 -1px 0 var(--border-strong);
+}
+
+/* 調理指示画面のヘッダー（タイトル・日付操作・食事タブ）。スクロールしても画面上端に追従する。
+   .app-main の上余白ぶんを負マージンで取り込み、固定時に上端まで背景で覆う。 */
+.kitchen-sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: -1.5rem;
+  padding: 1.5rem 0 0.6rem;
+  background: var(--bg);
+}
+
+/* 行数なりに伸びる表。内部スクロールを持たず、見出し行はページスクロールに対して固定する。
+   （overflow をスクロールコンテナにすると sticky がページに効かなくなるため visible にする） */
+.table-wrap.grow {
+  overflow: visible;
+}
+
+.table-wrap.grow .table thead th {
+  position: sticky;
+  /* 追従ヘッダー（.kitchen-sticky-head）の直下に固定する。高さは KitchenStickyHead が設定する */
+  top: var(--kitchen-head-h, 0px);
+  z-index: 2;
+  background: var(--surface-subtle);
+  box-shadow: inset 0 -1px 0 var(--border-strong);
+}
+
+table.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.58rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.table th {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-subtle);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.table tbody tr:hover td {
+  background: var(--surface-hover);
+}
+
+.table tr.inactive td {
+  opacity: 0.55;
+}
+
+.table tr.row-warn td {
+  background: color-mix(in srgb, var(--warn-bg) 55%, var(--surface));
+}
+
+.table tr.row-danger td {
+  background: color-mix(in srgb, var(--danger-bg) 60%, var(--surface));
+}
+
+.table tr.row-add td {
+  background: var(--surface-subtle);
+  border-top: 2px solid var(--border-strong);
+}
+
+.col-nowrap {
+  white-space: nowrap;
+}
+
+.table th.col-num,
+.table td.col-num,
+.col-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Styled inline inputs inside tables (/masters, /staff) */
+.table input[type="text"],
+.table input[type="number"],
+.table select,
+.table-input {
+  width: 100%;
+  min-width: 5.5rem;
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 0.36rem 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.table input[type="number"] {
+  min-width: 4.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table input[type="text"]:focus-visible,
+.table input[type="number"]:focus-visible,
+.table select:focus-visible,
+.table-input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.table input[type="color"],
+.table-color {
+  width: 3rem;
+  height: 2rem;
+  padding: 0.12rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.grams-grid input {
+  width: 6.5rem;
+  min-width: 5.5rem;
+}
+
+/* 提供量の表の 1 マス: 米（g）と水（ml）の入力を、縦に並べる */
+.portion-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
+.portion-cell label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+}
+
+/* ============================================================
+   Forms, Check Pills & Kind Cards
+   ============================================================ */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0.25rem 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.9rem;
+}
+
+.field > label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.field input:not([type="checkbox"]):not([type="radio"]),
+.field select,
+.field textarea {
+  font: inherit;
+  font-size: 0.94rem;
+  padding: 0.52rem 0.72rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  width: 100%;
+}
+
+.field input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.field input:not([type="checkbox"]):not([type="radio"]):disabled,
+.field select:disabled,
+.field textarea:disabled {
+  opacity: 0.55;
+  background: var(--surface-subtle);
+  cursor: not-allowed;
+}
+
+.field textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.field .hint,
+.hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+fieldset.group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem 0.4rem;
+  margin: 0 0 1rem;
+  background: var(--surface-subtle);
+}
+
+fieldset.group > legend {
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0 0.45rem;
+  color: var(--text);
+}
+
+.checks {
+  display: flex;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* Clickable Checkbox / Radio Pill Grid */
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.check-pill:hover {
+  background: var(--surface-hover);
+}
+
+.check-pill:has(input:checked) {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.check-pill.danger:has(input:checked) {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.check-pill:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 4-up Request Kind Selector Cards */
+.kind-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.kind-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.kind-card:hover {
+  border-color: var(--primary-border);
+  background: var(--surface-subtle);
+}
+
+.kind-card:has(input:checked),
+.kind-card[data-selected="true"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.kind-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.kind-card-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+details.fold {
+  margin-bottom: 0.85rem;
+}
+
+details.fold > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text);
+  padding: 0.35rem 0;
+}
+
+dl.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.45rem 1.25rem;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+dl.facts dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+dl.facts dd {
+  margin: 0;
+}
+
+.danger-zone {
+  display: grid;
+  gap: 0.9rem;
+  border: 1px solid var(--danger-border);
+  background: color-mix(in srgb, var(--danger-bg) 35%, var(--surface));
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  margin-top: 0.75rem;
+}
+
+/* ============================================================
+   Auth Pages (/login, /no-access)
+   ============================================================ */
+
+.center-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background:
+    radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 45%),
+    radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--ok) 6%, transparent), transparent 45%),
+    var(--bg);
+}
+
+.center-page .card {
+  width: min(100%, 26rem);
+  padding: 1.85rem;
+}
+
+.auth-stack {
+  width: min(100%, 26rem);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.auth-stack .card {
+  width: 100%;
+}
+
+.auth-credit {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.auth-brand {
+  display: grid;
+  justify-items: start;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+}
+
+.auth-brand h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.auth-brand-heading {
+  margin: 0;
+  line-height: 1;
+}
+
+/* ============================================================
+   Dashboard Home Quick Actions
+   ============================================================ */
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.85rem;
+}
+
+.quick-card {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-decoration: none;
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.quick-card:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.quick-card-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--primary);
+}
+
+.quick-card-desc {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* ============================================================
+   Kitchen / 調理指示 (/kitchen)
+   ============================================================ */
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.date-input-compact {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 0.38rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.meal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 1024px) {
+  .meal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.meal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* 個別ビュー（?meal=…）: カード 1 枚を全幅にし、主食・炊飯量・副食・汁物を 2×2 に並べる */
+.meal-grid.meal-grid-single {
+  grid-template-columns: 1fr;
+}
+
+.meal-grid-single .meal-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  column-gap: 1.5rem;
+}
+
+.meal-grid-single .meal-card-head {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 700px) {
+  .meal-grid-single .meal-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+.meal-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.meal-card-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.meal-card h3 {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 0.35rem;
+}
+
+.big-number {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.big-number .big {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--primary);
+}
+
+.big-number .unit {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rice-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.85rem;
+}
+
+ul.lines {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+ul.lines li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.65rem;
+  padding: 0.32rem 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.9rem;
+}
+
+ul.lines li:last-child {
+  border-bottom: 0;
+}
+
+.grams {
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+ul.lines li > span:first-child {
+  white-space: nowrap;
+}
+
+ul.lines li > span:last-child {
+  text-align: right;
+}
+
+.roster-slot {
+  display: grid;
+  gap: 0.18rem;
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.roster-slot-cancelled {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.roster-slot-diff {
+  border-left: 3px solid var(--primary);
+  padding-left: 0.4rem;
+}
+
+/* 配膳一覧の「階別」表示: 階ごとの見出し行（本文の行より目立たせ、階の切れ目を分かりやすくする） */
+.table .roster-floor-row th {
+  padding: 0.5rem 0.65rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text);
+  background: var(--surface-subtle);
+  border-top: 2px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.roster-floor-row th .muted {
+  margin-left: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ============================================================
+   Requests (/requests) & Notifications (/notifications)
+   ============================================================ */
+
+.request-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+
+.request-card.is-pending {
+  border-left: 4px solid var(--warn);
+}
+
+.request-card.is-deadline {
+  border-left: 4px solid var(--danger);
+}
+
+.request-card-body {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.request-card .head {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.request-card ul.detail {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}
+
+.request-card .change-table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.request-card .change-table th,
+.request-card .change-table td {
+  padding: 0.25rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+
+.request-card .change-table thead th,
+.request-card .change-table tbody th {
+  font-weight: 500;
+  color: var(--muted, #6b7280);
+  white-space: nowrap;
+}
+
+.request-card .change-table tr:not(.changed) td {
+  color: var(--muted, #6b7280);
+}
+
+.request-card .change-table tr.changed .after {
+  font-weight: 700;
+}
+
+.request-card .change-table .after .badge {
+  margin-left: 0.4rem;
+}
+
+.request-card .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 15.5rem;
+  align-items: stretch;
+}
+
+.request-card .actions input[type="text"] {
+  font: inherit;
+  font-size: 0.86rem;
+  padding: 0.42rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  width: 100%;
+}
+
+@media (max-width: 960px) {
+  .request-card {
+    grid-template-columns: 1fr;
+  }
+
+  .request-card .actions {
+    min-width: 0;
+  }
+}
+
+.notification {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.notification.unread {
+  border-left: 4px solid var(--primary);
+}
+
+.notification.danger {
+  border-left: 4px solid var(--danger);
+  background: color-mix(in srgb, var(--danger-bg) 55%, var(--surface));
+}
+
+.notification-head {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- アカウント管理: 発行したパスワードの表示 ---------- */
+.issued-password {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  user-select: all;
+}
+
+/* ---------- ダイアログ（1 回だけ見せる情報など） ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(32rem, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+}
+
+/* はじめの設定（ホーム） */
+.onboarding-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.onboarding-list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.onboarding-list .hint {
+  margin: 0.125rem 0 0;
+}
+.onboarding-mark {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border, #cbd5e1);
+  font-size: 0.875rem;
+}
+.onboarding-list li.done .onboarding-mark {
+  background: var(--ok-bg, #dcfce7);
+  border-color: var(--ok-border, #86efac);
+  color: var(--ok-fg, #166534);
+}
+.onboarding-list li.done .link {
+  color: inherit;
+}
+
+/* 基本食箋: 食事ごとの、提供する曜日 */
+.weekday-rows {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.weekday-row {
+  display: grid;
+  grid-template-columns: 2rem auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem 0.85rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.weekday-row:first-child {
+  border-top: 0;
+}
+
+.weekday-row-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.weekday-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.weekday-row-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.weekday-row-summary {
+  font-size: 0.82rem;
+}
+
+@media (max-width: 980px) {
+  .weekday-row {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+
+  .weekday-row-actions,
+  .weekday-row-summary {
+    grid-column: 2;
+  }
+}
+
+/* ============================================================
+   操作ログ（/audit-logs）
+   ============================================================ */
+
+.audit-detail summary {
+  cursor: pointer;
+  color: var(--primary);
+  font-size: 0.85rem;
+}
+
+.audit-detail pre {
+  margin: 0.4rem 0 0;
+  max-width: 34rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.audit-changes {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClothOrder かんたん使い方ガイド</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body id="top">
+<div class="topbar">
+  <div class="nav">
+    <a class="btn " href="manual.html" style="background:var(--main);color:#fff">🏠 最初のページ</a>
+    <a class="btn f" href="facility.html">介護施設の方</a>
+    <a class="btn k" href="kitchen.html">厨房の方</a>
+    <a class="btn a" href="admin.html">管理者の方</a>
+  </div>
+  <div class="size">文字の大きさ
+    <button type="button" data-fs="18">小</button>
+    <button type="button" data-fs="21" class="on">中</button>
+    <button type="button" data-fs="26">大</button>
+  </div>
+</div>
+<div class="wrap">
+<header class="hero"><h1>ClothOrder（食箋管理システム）<br>かんたん使い方ガイド</h1><p>パソコンやタブレットが、にがてな方にも、わかるように書きました。<br>ゆっくり、上から順に、読み進めてください。<br><b>役割ごとに、ページが分かれています。</b></p></header>
+<h2>📖 はじめに</h2>
+<div class="card">
+  <p><b>このシステムは、何をするものですか？</b></p>
+  <p>入所されている方の、<b>食事の内容</b>（おかゆ、きざみ食、アレルギーなど）を、<b>介護施設</b>と<b>厨房</b>で、まちがいなく共有するための道具です。電話や紙のやりとりの代わりに、画面で、お願いと返事をします。</p>
+</div>
+<h3>全体の流れ</h3>
+<div class="flow">
+  <div>① 介護施設が<br>お願い（依頼）を送る</div><div class="ar">▶</div>
+  <div>② 厨房が<br>確認して「承認」</div><div class="ar">▶</div>
+  <div>③ 食事の内容が<br>かわる</div><div class="ar">▶</div>
+  <div>④ 調理の指示書と<br>食札に反映</div>
+</div>
+<div class="note"><b class="t">おぼえておくこと</b>
+  食事のかたちを変えるときは、<b>かならず「お願い → 承認」</b>の順です。管理者でも勝手には変えられません。間違いを防ぐための決まりです。<br>
+  ただし、<b>入所・退所・アレルギーの変更</b>は、承認なしで、すぐに反映されます（厨房には、お知らせが届きます）。</div>
+
+<h3>あなたは、どの方ですか？ 押してください</h3>
+<div class="roles">
+  <a class="role f" href="facility.html"><strong>🏠 介護施設の事務・管理の方</strong><span>入所の登録、食事を変えるお願い、退所の手続きをする方</span></a>
+  <a class="role k" href="kitchen.html"><strong>🍚 厨房の方</strong><span>お願いの承認、その日の調理の指示、食札の印刷をする方</span></a>
+  <a class="role a" href="admin.html"><strong>🔧 システム管理者の方</strong><span>はじめの設定、アカウント（ログインできる人）の管理をする方</span></a>
+</div>
+<p>現場の介護スタッフの方には、アカウントはありません。<b>紙の食札</b>を見て、お仕事をします。パソコンへの入力は事務の方がかわりに行います。</p>
+
+<div class="card"><p><b>役割ごとに、使える機能が、ちがいます</b></p>
+<table>
+<tr><th>役割</th><th>主にできること</th></tr>
+<tr><td>介護施設</td><td>利用者の登録・変更、お願い（依頼）の入力・取り下げ、職員の名簿</td></tr>
+<tr><td>厨房</td><td>お願いの承認・否認、調理指示の確認、食札の印刷、通知の確認、調理のマスタ</td></tr>
+<tr><td>システム管理者</td><td>施設の設定、アカウント、マスタ、職員、操作ログ（ほかの役割の作業も、できます）</td></tr>
+</table>
+<p>自分の役割のページだけ読めば、毎日のお仕事ができます。</p></div>
+<h2 id="words">📚 言葉の説明</h2>
+<table class="gloss">
+  <tr><th>言葉</th><th>意味</th></tr>
+  <tr><td>食箋（しょくせん）</td><td>利用者ごとの、食事の指示書。ごはんの炊き方・量、おかずや汁物のかたち、食具、制限、アレルギーなど</td></tr>
+  <tr><td>基本食箋</td><td>ふだんの食事の内容。変えるときは、「お願い → 承認」</td></tr>
+  <tr><td>期間限定の変更</td><td>決めた期間だけ、基本の食事のかわりに使うもの（例：風邪の間だけ、きざみ食）</td></tr>
+  <tr><td>欠食（けっしょく）</td><td>決めた食事を出さないこと（入院・外泊など）</td></tr>
+  <tr><td>依頼（調理依頼）</td><td>介護施設から厨房への、「食事を変えてください」というお願い</td></tr>
+  <tr><td>承認・否認</td><td>厨房が、お願いを「OK」にする・「お断り」にすること</td></tr>
+  <tr><td>調理指示（調理計画）</td><td>その日に、何を何食つくるかの一覧（朝・昼・夕）</td></tr>
+  <tr><td>食札（しょくさつ）</td><td>お盆に添える、利用者ごとの札。内容が変わった人だけ、刷り直す</td></tr>
+  <tr><td>マスタ</td><td>食事の内容を選ぶときの、選択肢の一覧</td></tr>
+  <tr><td>締切</td><td>お願いの日の、何日前の何時まで、という期限。すぎると、注意が出る（お願いは、送れる）</td></tr>
+  <tr><td>アカウント</td><td>システムに、ログインできる権利（メールアドレスとパスワード）</td></tr>
+  <tr><td>ロール</td><td>お仕事の役割。「システム管理者」「介護施設」「厨房」</td></tr>
+</table>
+
+<footer><p>このガイドの画像は、練習用の、仮の名前とデータで撮っています。</p></footer>
+</div>
+<div id="zoom"><p></p><img alt=""></div>
+<script src="manual.js"></script>
+</body>
+</html>

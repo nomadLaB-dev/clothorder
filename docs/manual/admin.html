@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>システム管理者の方へ｜ClothOrder かんたん使い方ガイド</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body id="top">
+<div class="topbar">
+  <div class="nav">
+    <a class="btn " href="manual.html">🏠 最初のページ</a>
+    <a class="btn f" href="facility.html">介護施設の方</a>
+    <a class="btn k" href="kitchen.html">厨房の方</a>
+    <a class="btn a" href="admin.html" style="background:var(--main);color:#fff">管理者の方</a>
+  </div>
+  <div class="size">文字の大きさ
+    <button type="button" data-fs="18">小</button>
+    <button type="button" data-fs="21" class="on">中</button>
+    <button type="button" data-fs="26">大</button>
+  </div>
+</div>
+<div class="wrap">
+<header class="hero"><h1>🔧 システム管理者の方へ</h1><p>上から順に、読み進めてください。</p></header>
+<p><a href="manual.html#words">📚 むずかしい言葉は、最初のページの「言葉の説明」を見てください。</a></p>
+<h3>全体の流れ</h3>
+<div class="flow">
+  <div>① 介護施設が<br>お願い（依頼）を送る</div><div class="ar">▶</div>
+  <div>② 厨房が<br>確認して「承認」</div><div class="ar">▶</div>
+  <div>③ 食事の内容が<br>かわる</div><div class="ar">▶</div>
+  <div>④ 調理の指示書と<br>食札に反映</div>
+</div>
+<div class="note"><b class="t">おぼえておくこと</b>
+  食事のかたちを変えるときは、<b>かならず「お願い → 承認」</b>の順です。管理者でも、勝手には変えられません。まちがいを防ぐための、決まりです。<br>
+  ただし、<b>入所・退所・アレルギーの変更</b>は、承認なしで、すぐに反映されます（厨房には、お知らせが届きます）。</div>
+
+<div class="card primer">
+  <p class="pt">👀 はじめに、読んでください（パソコンが、はじめての方へ）</p>
+  <ul>
+    <li><b>「押す」</b>とは：パソコンは、マウスの矢印を、ボタンの上に重ねて、<b>左のボタンを「カチッ」</b>と1回押すことです。タブレット・スマホは、指で、<b>軽くトントン</b>とたたきます。</li>
+    <li><b>こわれません。</b>画面を見るだけ、ボタンを押すだけで、機械がこわれることはありません。落ち着いて、ゆっくり、やりましょう。</li>
+    <li><b>「確認」と出たら</b>、よく読んでから、押してください。<b>赤い字</b>は、「気をつけて」の合図です。</li>
+    <li><b>道にまよったら</b>：画面の左の上の<b>「ホーム」</b>を押すと、最初の画面に、もどれます。</li>
+    <li><b>どうしてもわからないとき</b>：ひとりで悩まず、このページの一番下の「困ったときは」を見るか、まわりの詳しい人に、聞いてください。</li>
+    <li>このガイドの画像の<span class="no">1</span>のような<b>赤い丸の数字</b>は、画面のどこを見ればよいかの<b>目印</b>です。右の説明の、同じ数字を見てください。</li>
+    <li>画像を<b>押すと、大きく</b>なります。小さくて見えないときは、押してください。</li>
+  </ul>
+</div>
+<h2>🔑 みなさん共通：ログインのしかた</h2>
+
+<ol class="steps">
+  <li>ブラウザ（インターネットを見るアプリ）で、システムのページを開きます。</li>
+  <li><b>メールアドレス</b>と<b>パスワード</b>を入力します。<br>（管理者から、渡された紙やメモを見てください）</li>
+  <li><span class="btn-name">ログイン</span>を押します。</li>
+</ol>
+<figure data-marks="62,46,R;62,56,R;62,64,R"><img src="images/facility/01-login.png" alt="ログイン画面"><figcaption>ログイン画面（画像を押すと、大きく見られます）</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li>ここに、<b>メールアドレス</b>を入れます。</li><li>ここに、<b>パスワード</b>を入れます。（入れた文字は、見えないように、隠れます）</li><li>青い<b>「ログイン」</b>ボタンを押します。</li></ol></div>
+
+<h3>はじめてのとき：パスワードを自分のものに変える</h3>
+<p>最初に渡されたパスワードは、他の人も知っています。<b>最初のログインのあとで、かならず変えてください。</b></p>
+<ol class="steps">
+  <li>画面の左の下の<span class="btn-name">パスワードを変更</span>を押します。</li>
+  <li>「現在のパスワード」に、いまのパスワードを入れます。</li>
+  <li>「新しいパスワード」を、2 回（「確認」の欄にも）入れます。</li>
+  <li><span class="btn-name">パスワードを変更する</span>を押します。</li>
+</ol>
+<div class="warn"><b class="t">パスワードの決まり</b>
+  <b>10 文字以上</b>で、<b>大文字の英字・小文字の英字・数字</b>を、それぞれ 1 つ以上、入れてください。<br>例：<code>Sakura2026ab</code>（これは見本です。同じものは、使わないでください）</div>
+<div class="tip"><b class="t">パスワードの保管</b>忘れそうなときは、紙に書いて、鍵のかかる場所にしまってください。人から見える場所には、貼らないでください。</div>
+
+<h3>画面の見かた</h3>
+<p>画面の<b>左側</b>に、メニューが縦に並んでいます。行きたい項目を押すと、その画面に移ります。表示される項目は、お仕事の役割によって、少しちがいます。</p>
+<ul>
+  <li>日付と時刻は、すべて<b>日本時間</b>です。</li>
+  <li>左の下に、ログイン中の人の名前と、<span class="btn-name">ログアウト</span>があります。<b>使い終わったら、ログアウト</b>しましょう。</li>
+</ul>
+
+<div class="adm-s" id="admin">
+
+<p>管理者は、<b>システムの設定</b>と<b>アカウント（ログインできる人）の管理</b>をします。「施設の設定」「アカウント」「操作ログ」は、<b>管理者だけ</b>が使えます。</p>
+<div class="note"><b class="t">食事の変更は、管理者でも直接できません</b>食事のかたちや欠食は、介護施設のお願い → 厨房の承認、の流れを通します。</div>
+
+<h3>1. はじめて使うとき（初回設定）</h3>
+<p>データが空の状態で、システムのアドレスを開くと、ログインの代わりに<b>「初回設定」の画面</b>が出ます。ここで、最初の管理者を作ります。<b>一度設定すると、この画面は、二度と開けません。</b></p>
+<div class="note"><b class="t">事前の準備（システムを用意した方向け）</b>
+  サーバーに、<b>合言葉</b>（環境変数 <code>SETUP_TOKEN</code>、16 文字以上）を設定しておきます。合言葉は、画面には出ません。自分で決めて、設定します。</div>
+<ol class="steps">
+  <li>「1. 合言葉」に、設定した合言葉を入れます。</li>
+  <li>「2. 最初のシステム管理者」に、名前・メールアドレス（ログインの ID）・パスワード（2 回）を入れます。</li>
+  <li>「3. 施設と厨房の名前」に、表示名を入れます。（施設名・厨房名は、あとから変えられます）</li>
+  <li><span class="btn-name">設定して、始める</span>を押します。</li>
+</ol>
+<figure data-marks="69,15.3,R;69,34.3,R;69,40.3,R;69,46.6,R;69,55.5,R;69,67,R;70,91.7,R"><img src="images/admin/01-setup.png" alt="初回設定の画面"><figcaption>初回設定の画面</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li><b>合言葉</b>を入れます。（システムを用意した人が、決めたものです）</li><li>あなたの<b>名前</b>を入れます。</li><li><b>メールアドレス</b>を入れます。（ログインのときに使います）</li><li><b>パスワード</b>を決めて、入れます。</li><li>同じパスワードを、<b>もう一度</b>入れます。</li><li>施設の<b>名前</b>を入れます。（サイドバーに出ます）</li><li>最後に、青い<b>「設定して、始める」</b>を押します。</li></ol></div>
+<div class="warn"><b class="t">設定が終わったら</b>本番の環境では、<code>SETUP_TOKEN</code> を削除して、再デプロイ（反映）してください。</div>
+
+<h3>2. ログイン・パスワードの変更</h3>
+<p>このページの上のほうの「ログインのしかた」と同じです。</p>
+<figure data-marks="62,46,R;62,56,R;62,64,R"><img src="images/admin/02-login.png" alt="ログイン画面"><figcaption>ログイン画面</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li>ここに、<b>メールアドレス</b>を入れます。</li><li>ここに、<b>パスワード</b>を入れます。（入れた文字は、見えないように、隠れます）</li><li>青い<b>「ログイン」</b>ボタンを押します。</li></ol></div>
+<figure data-marks="59,15.3,R;59,30,R;59,48.5,R;37,57.7,R"><img src="images/admin/03-password-change.png" alt="パスワード変更画面"><figcaption>パスワード変更画面</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li><b>いまのパスワード</b>を入れます。</li><li><b>新しいパスワード</b>を入れます。（10文字以上・大文字と小文字と数字）</li><li>新しいパスワードを、<b>もう一度</b>入れます。</li><li>青い<b>「パスワードを変更する」</b>を押します。</li></ol></div>
+
+<h3>3. ホームの「はじめの設定」</h3>
+<p>管理者のホームには、運用を始めるための<b>チェックリスト</b>が出ます。済んだ項目には「✓」が付き、<b>全部済むと、表示が消えます</b>。項目を押すと、その設定の画面に移ります。</p>
+<figure data-marks="41,20.5,R;24,25,L;59,50,U;17,45.5,R;17,48.7,D"><img src="images/admin/04-home-onboarding.png" alt="はじめの設定"><figcaption>ホームの「はじめの設定」</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li>まだ<b>済んでいない項目</b>です。押すと、その設定の画面に移ります。</li><li><b>済んだ項目</b>には、「✓」が付きます。</li><li>今日の<b>食数</b>と、お願いの数です。</li><li>左の<b>「アカウント」</b>：ログインできる人を、作る画面です。</li><li>左の<b>「施設の設定」</b>：名前や締切を決める画面です。</li></ol></div>
+<table>
+  <tr><th>項目</th><th>済む条件</th></tr>
+  <tr><td>施設名と厨房名を設定する</td><td>両方の名前が入っている</td></tr>
+  <tr><td>主食の提供量（g）を設定する</td><td>米を使う炊き方 × 量の、全部に設定がある</td></tr>
+  <tr><td>職員を登録する</td><td>有効な職員が 1 人以上いる</td></tr>
+  <tr><td>介護施設と厨房のアカウントを作る</td><td>それぞれ、有効なアカウントがある</td></tr>
+  <tr><td>利用者を登録する</td><td>利用者が 1 人以上いる</td></tr>
+</table>
+
+<h3>4. 施設の設定</h3>
+<p>左の<span class="btn-name">施設の設定</span>を開きます。変えたら、それぞれの<span class="btn-name">保存する</span>を押します。</p>
+<figure data-marks="65,5,R;30,18.3,R;65,39.3,R;65,49.6,R;65,65.3,R;65,92,R;30,97,R"><img src="images/admin/05-settings.png" alt="施設の設定"><figcaption>施設の設定</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li><b>表示名・施設名・厨房名</b>です。</li><li>直したら、そのすぐ下の<b>「保存する」</b>を押します。</li><li>お願いの<b>締切</b>です。何日前までかを、数字で入れます。</li><li><b>締切の時刻</b>（何時か）です。</li><li>朝・昼・夕の<b>食事を出す時刻</b>です。</li><li><b>Slack</b>に通知したいときだけ、URLを入れます。（しなくてもかまいません）</li><li>入れたら、<b>「保存する」</b>を押します。</li></ol></div>
+<table>
+  <tr><th>設定</th><th>内容</th></tr>
+  <tr><td>名前</td><td>「表示名」は、画面の左に出ます。「施設名」は、通知の文章に出ます</td></tr>
+  <tr><td>1 合の米の重さ</td><td>炊飯量を「合」で出すときの、目安です（ふつうは 150 g）</td></tr>
+  <tr><td>締切の設定</td><td>お願いの日の、何日前の何時をすぎると、注意が出るかを決めます（ふつう、5 日前と 2 日前の、15 時）。注意だけで、お願いは送れます</td></tr>
+  <tr><td>食事の提供時刻</td><td>朝・昼・夕の、時刻です（ふつう、7:30・12:00・18:00）。入所・退所の時刻から、最初・最後の食事を決めるために使います</td></tr>
+</table>
+
+<h4>▶ Slack（スラック）への通知（しなくても、かまいません）</h4>
+<p>お知らせを、Slack のチャンネルにも送れます。</p>
+<ol class="steps">
+  <li>Slack で、「Incoming Webhook の URL」を作ります。</li>
+  <li>その URL を貼り付けて、<span class="btn-name">保存する</span>を押します。</li>
+  <li><span class="btn-name">テスト送信</span>を押して、Slack に届くか確かめます。</li>
+  <li>やめるときは、<span class="btn-name">設定を解除する</span>を押します。</li>
+</ol>
+<figure data-marks="5,59,L;21,90.5,R"><img src="images/admin/06-settings-slack.png" alt="Slack 通知の設定"><figcaption>Slack 通知の設定</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li>Slackで作った<b>URL</b>を、ここに貼り付けます。</li><li>貼り付けたら、<b>「保存する」</b>を押します。</li></ol></div>
+<div class="warn"><b class="t">気をつけること</b>
+  <ul>
+    <li>利用者の<b>名前や、食事・アレルギーの内容</b>が、チャンネルの全員に送られます。参加している人を、よく確かめてください。</li>
+    <li>Webhook の URL を知っている人は、誰でも、そのチャンネルに書き込めます。他の人に、教えないでください。</li>
+  </ul></div>
+
+<h3>5. マスタ（選択肢）の管理</h3>
+<p>食事の内容で選ぶ「選択肢」を、左の<span class="btn-name">マスタ</span>で管理します。厨房の方と、ほぼ同じです（足す・直す・無効にする。<b>消すことはできません</b>）。</p>
+<figure data-marks="40,16.5,D;39,44.7,R;73,44.5,U;88,41.5,U;91,46.8,D"><img src="images/admin/07-masters.png" alt="マスタ画面"><figcaption>マスタ画面</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li>上の<b>見出し</b>です。押すと、その項目に移ります。</li><li>選択肢の<b>名前</b>です。直すときは、ここを書きなおします。</li><li><b>並び順</b>です。小さい数字ほど、上に出ます。</li><li>直したら、<b>「保存」</b>を押します。</li><li>使わなくなったものは、<b>「無効にする」</b>を押します。</li></ol></div>
+<ul>
+  <li>管理者だけが直せるのは、<b>アレルゲン</b>です。国が決めた 29 品目が、はじめから入っています。法律が変わったら、ここを直します。</li>
+  <li>この画面には、施設ごとの食具・制限などは、入っていません。使い始める前に、現場に合わせて足してください。</li>
+  <li>「主食の提供量」の空きがあると、炊飯量が正しく出ません。</li>
+</ul>
+
+<h3>6. 職員（「誰からの依頼か」の名簿）</h3>
+<p>左の<span class="btn-name">職員</span>で、追加・直す・無効にする、ができます。</p>
+<figure data-marks="31,25.5,U;44,25.5,U;56.5,25.5,D;62.7,25.5,D;72,23,L;72,41,L"><img src="images/admin/08-staff.png" alt="職員の画面"><figcaption>職員の画面</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li>職員さんの<b>名前</b>です。直すときは、ここに書きなおします。</li><li><b>並び順</b>です。小さい数字ほど、上に出ます。</li><li>直したら、<b>「保存」</b>を押します。</li><li>やめた方は、<b>「無効にする」</b>を押します。（消すことは、できません）</li><li>新しい職員さんの<b>名前</b>を入れます。</li><li><b>「追加する」</b>を押します。</li></ol></div>
+
+<h3>7. アカウント（ログインできる人）の管理</h3>
+<p>アカウントは、<b>管理者だけ</b>が作れます。本人が、自分で登録することは、できません。現場の介護スタッフには、作りません。</p>
+<figure data-marks="87,20,L;87,42.6,L;87,58,L;68.7,23,U;43,34,D;67,34,D"><img src="images/admin/09-accounts.png" alt="アカウントの画面"><figcaption>アカウントの画面</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li>新しい人の<b>メールアドレス</b>を入れます。（その人の、ログインの ID になります）</li><li><b>役割</b>（介護施設・厨房・システム管理者）を選びます。</li><li><b>「アカウントを作成する」</b>を押します。</li><li>パスワードを忘れた人は、<b>「パスワードを再発行」</b>を押します。</li><li>役割を直すときは、選び直して<b>「変更」</b>を押します。</li><li>やめた人は、<b>「無効にする」</b>を押します。</li></ol></div>
+
+<h4>▶ アカウントを増やす</h4>
+<ol class="steps">
+  <li>左の<span class="btn-name">アカウント</span>を開きます。</li>
+  <li>「メールアドレス」「表示名」「ロール（介護施設・厨房・システム管理者）」を入れます。</li>
+  <li><span class="btn-name">アカウントを作成する</span>を押します。</li>
+  <li>画面に、<b>最初のパスワード</b>が、<mark>1 回だけ</mark>出ます。<span class="btn-name">コピー</span>などで控えてから、閉じます。</li>
+  <li>そのパスワードを、本人に、安全な方法で伝えます。（本人は、最初のログインのあとで、変えます）</li>
+</ol>
+<figure data-marks="52.6,45,D;62.8,45,U;50,55,L;46,65.6,L"><img src="images/admin/10-account-issued.png" alt="アカウント作成のあとの画面"><figcaption>パスワードが 1 回だけ出る画面</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li><b>最初のパスワード</b>です。ここに、1回だけ出ます。</li><li><b>「コピー」</b>を押すと、写し取れます。</li><li>赤い字のとおり、<b>閉じると二度と見られません</b>。</li><li>必ず控えてから、<b>「閉じる」</b>を押します。</li></ol></div>
+<div class="warn"><b class="t">閉じたら、二度と見られません</b>控え忘れたときは、「パスワードを再発行」で、新しく作れます。</div>
+
+<h4>▶ そのほかの操作</h4>
+<table>
+  <tr><th>したいこと</th><th>やりかた</th></tr>
+  <tr><td>役割を変える</td><td>一覧の「ロール」を選び直し、<span class="btn-name">変更</span>を押す</td></tr>
+  <tr><td>パスワードを忘れた人</td><td>その人の行の<span class="btn-name">パスワードを再発行</span>を押す。古いパスワードは、使えなくなります。新しいものを、本人に伝えます</td></tr>
+  <tr><td>退職した人</td><td><span class="btn-name">無効にする</span>を押す。ログインできなくなります</td></tr>
+</table>
+<ul>
+  <li>アカウントは、<b>消せません</b>。「無効にする」を使います。</li>
+  <li>自分自身の役割を変えたり、無効にしたりは、できません。最後の管理者を外すことも、できません。</li>
+</ul>
+
+<h3>8. 操作ログ（誰が・いつ・何をしたか）</h3>
+<p>左の<span class="btn-name">操作ログ</span>を開きます。管理者だけが、見られます。</p>
+<figure data-marks="25,9.5,U;38,9.5,U;27,16.5,D;67,16.5,D;88,16.5,D;94,33.5,L"><img src="images/admin/11-audit-logs.png" alt="操作ログの画面"><figcaption>操作ログの画面</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li><b>「操作ログ」</b>（誰が何をしたか）と、<b>「食事の提供記録」</b>の切り替えです。</li><li><b>「直近3か月」</b>と、<b>「アーカイブ」</b>（それより古いもの）の切り替えです。</li><li><b>期間</b>を選びます。</li><li>選んだら、<b>「絞り込む」</b>を押します。</li><li><b>「CSVでダウンロード」</b>：Excelで開ける形にして、保存します。</li><li><b>「見る」</b>を押すと、くわしい中身が出ます。</li></ol></div>
+<ul>
+  <li><b>ログの種類</b>：「操作ログ」（誰が何をしたか）／「食事の提供記録」（毎日の、一人ひとりの食事内容の記録）</li>
+  <li><b>保存先</b>：「直近 3 か月」／「アーカイブ」（3 か月をすぎた分）</li>
+  <li>絞り込み：期間などを選んで、<span class="btn-name">絞り込む</span>を押します。</li>
+  <li><span class="btn-name">CSV でダウンロード（全件）</span>：Excel で開ける形式で、保存できます。</li>
+</ul>
+
+<h3>9. 通知</h3>
+<p>管理者も、厨房と同じ「通知」の画面で、お知らせを見られます。使い方は、<a href="kitchen.html">厨房の方のページ</a>の「通知を見る」と同じです。</p>
+<figure data-marks="80.5,4.2,L;92.5,12,U;24,72.5,L"><img src="images/admin/12-notifications.png" alt="通知の画面"><figcaption>通知の画面</figcaption></figure>
+<div class="lg"><b class="lgt">▼ 画面の見かた（画像の赤い数字と、同じ番号です）</b><ol class="legend"><li>読み終わったら、<b>「すべて既読にする」</b>を押します。</li><li>読んだお知らせは、<b>「既読にする」</b>を押します。</li><li><b>赤い「要確認」</b>は、アレルギーを消した変更です。かならず、中身を確かめます。</li></ol></div>
+
+<h3>10. 安全のために</h3>
+<ul>
+  <li>GitHub・Supabase・Vercel の、すべてのアカウントで、<b>2 段階認証</b>を使ってください。</li>
+  <li><b>バックアップ</b>と、復元の練習を、あらかじめ決めておいてください。</li>
+  <li>強い権限の鍵（<code>SUPABASE_SERVICE_ROLE_KEY</code>）は、サーバーの設定にだけ置き、他の人に渡さないでください。</li>
+  <li>パスワードを伝えるときは、チャットに残らない方法で、伝えてください。</li>
+  <li><b>退職・異動</b>のときは、アカウントと、職員の名簿の両方を、「無効にする」にしてください。</li>
+</ul>
+<details>
+  <summary>毎日、自動で動く処理（システムを整える方向け）</summary>
+  <p>Supabase で、次の 2 つが、毎日、自動で動きます。（pg_cron を、有効にしておく必要があります）</p>
+  <table>
+    <tr><th>名前</th><th>時刻</th><th>内容</th></tr>
+    <tr><td><code>record-daily-meals</code></td><td>日本時間 0:10</td><td>前日の、食事の提供記録を確定</td></tr>
+    <tr><td><code>archive-old-logs</code></td><td>日本時間 3:00</td><td>3 か月をすぎた記録を、アーカイブへ移す</td></tr>
+  </table>
+</details>
+
+<h3>困ったときは（管理者）</h3>
+<dl class="trouble">
+  <dt>「ログインのサービスに接続できませんでした」と出ます</dt><dd>Supabase が止まっているか、接続先の設定が、ちがっています。開発の担当者に、連絡してください。</dd>
+  <dt>「メールアドレスまたはパスワードが正しくありません」と出ます</dt><dd>入力のまちがいか、アカウントが無効です。アカウントの画面で、状態を見て、必要なら、パスワードを再発行してください。</dd>
+  <dt>ログインできるのに、「アクセスできません」と出ます</dt><dd>その人に、ロールがありません。アカウントの画面から作った人を、使ってください。</dd>
+  <dt>初回設定の画面が開きません</dt><dd>すでに設定が済んでいます。ログインの画面を使ってください。</dd>
+  <dt>初回設定で、合言葉が通りません</dt><dd><code>SETUP_TOKEN</code>（16 文字以上）の値と、再デプロイをしたかを、確かめてください。何度も失敗したときは、少し待ってください。</dd>
+  <dt>最初のパスワードを、控え忘れました</dt><dd>「パスワードを再発行」で、新しく作ります。</dd>
+  <dt>Slack に、通知が来ません</dt><dd>「施設の設定」で、Slack が設定済みか確かめ、「テスト送信」を押してみてください。</dd>
+</dl>
+</div>
+<div class="card"><p><b>ほかの役割の方のページ</b>（使える機能が、ちがいます）</p><ul><li><a href="facility.html">🏠 介護施設の方のページ</a></li><li><a href="kitchen.html">🍚 厨房の方のページ</a></li></ul></div>
+
+<footer>
+  <p>このガイドの画像は、練習用の、作りものの名前とデータで撮っています。実際の画面とは、名前や件数が、ちがいます。</p>
+  <p><a href="manual.html">▲ 最初のページにもどる</a>（役割をえらびなおす・言葉の説明）</p>
+</footer>
+</div>
+<a class="totop" href="#top">▲ 一番上へ</a>
+<div id="zoom"><p>画面を押すと、閉じます</p><img alt=""></div>
+<script src="manual.js"></script>
+</body>
+</html>
