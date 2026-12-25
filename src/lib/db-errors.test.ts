@@ -73,6 +73,21 @@ describe("friendlyDbError", () => {
     expect(text).toContain("入力内容に誤り");
   });
 
+  it("キャンセル料の業務エラーメッセージをそのまま返す", () => {
+    expect(
+      friendlyDbError({ code: "23514", message: "承認済みの依頼だけキャンセル料を更新できます" }),
+    ).toBe("承認済みの依頼だけキャンセル料を更新できます");
+    expect(
+      friendlyDbError({ code: "23514", message: "キャンセル料の対象食数は、1〜100 の範囲で指定してください" }),
+    ).toBe("キャンセル料の対象食数は、1〜100 の範囲で指定してください");
+    expect(
+      friendlyDbError({ code: "23514", message: "キャンセル料（円）は、0〜1000000 の範囲で指定してください" }),
+    ).toBe("キャンセル料（円）は、0〜1000000 の範囲で指定してください");
+    expect(
+      friendlyDbError({ code: "23514", message: "キャンセル料メモが長すぎます（1000 文字までです）" }),
+    ).toBe("キャンセル料メモが長すぎます（1000 文字までです）");
+  });
+
   it("未知のエラー・null は、定型文", () => {
     expect(friendlyDbError({ code: "XX000", message: "internal" })).toContain("保存できませんでした");
     expect(friendlyDbError(null)).toContain("保存できませんでした");

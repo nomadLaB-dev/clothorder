@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/kitchen/pdf": ["./src/lib/pdf/fonts/*.ttf"],
     "/cards/print/pdf": ["./src/lib/pdf/fonts/*.ttf"],
+    "/requests/cancellation-fees/pdf": ["./src/lib/pdf/fonts/*.ttf"],
   },
   async headers() {
     return [

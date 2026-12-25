@@ -24,7 +24,9 @@ export type SavedCode =
   | "account_reactivated"
   | "slack_saved"
   | "slack_cleared"
-  | "slack_test_sent";
+  | "slack_test_sent"
+  | "cancellation_fee_saved"
+  | "approved_with_fee";
 
 export type ErrorCode =
   | "forbidden"
@@ -48,6 +50,11 @@ export type ErrorCode =
   | "admin_unavailable"
   | "invalid_slack_webhook"
   | "slack_test_failed"
+  | "invalid_fee_status"
+  | "invalid_fee_meals"
+  | "invalid_fee_yen"
+  | "invalid_fee_note"
+  | "fee_not_approved"
   | "unknown";
 
 const SAVED_MESSAGES: Record<SavedCode, string> = {
@@ -71,6 +78,8 @@ const SAVED_MESSAGES: Record<SavedCode, string> = {
   slack_saved: "Slack の Webhook URL を保存しました。「テスト送信」で、届くことを確認できます。",
   slack_cleared: "Slack の設定を解除しました。",
   slack_test_sent: "Slack にテストメッセージを送りました。チャンネルを確認してください。",
+  cancellation_fee_saved: "キャンセル料の記録を更新しました。",
+  approved_with_fee: "依頼を承認し、キャンセル料を記録しました。",
 };
 
 const ERROR_MESSAGES: Record<ErrorCode, string> = {
@@ -98,6 +107,11 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
   invalid_slack_webhook:
     "Webhook URL の形式が正しくありません。Slack の Incoming Webhook の URL（https://hooks.slack.com/services/…）を、入力してください。",
   slack_test_failed: "テストメッセージを送れませんでした。Webhook URL が未設定、または、無効になっていないか確認してください。",
+  invalid_fee_status: "キャンセル料の区分を選んでください。",
+  invalid_fee_meals: "対象食数は 1〜100 の整数で入力してください。",
+  invalid_fee_yen: "キャンセル料の金額は 0〜1,000,000 の整数で入力してください。",
+  invalid_fee_note: "キャンセル料のメモは 1,000 文字以内で入力してください。",
+  fee_not_approved: "承認済みの依頼だけキャンセル料を更新できます。",
   unknown: "処理できませんでした。もう一度お試しください。",
 };
 
@@ -149,6 +163,18 @@ export function mapDbErrorToCode(error: unknown): ErrorCode {
       if (message.includes("最後のシステム管理者")) return "last_owner";
       if (message.includes("すでに処理されています") || message.includes("すでに使い切り")) {
         return "already_processed";
+      }
+      if (message.includes("承認済みの依頼だけ")) {
+        return "fee_not_approved";
+      }
+      if (message.includes("キャンセル料")) {
+        if (message.includes("食数")) return "invalid_fee_meals";
+        if (message.includes("金額") || message.includes("円")) return "invalid_fee_yen";
+        if (message.includes("メモ")) return "invalid_fee_note";
+        if (message.includes("区分") || message.includes("状態")) return "invalid_fee_status";
+      }
+      if (message.includes("対象食数")) {
+        return "invalid_fee_meals";
       }
       if (message.includes("開始より前") || message.includes("入所の日時より前") || message.includes("入所中")) {
         return "invalid_period";

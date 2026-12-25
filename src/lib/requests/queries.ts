@@ -3,6 +3,12 @@ import { createClient } from "@/lib/supabase/server";
 import type { Row } from "@/lib/db-types";
 import { loadResidentViews } from "@/lib/diet/queries";
 import { pickRequestBefore } from "./before";
+import {
+  billingDateOfRequest,
+  isValidYearMonth,
+  matchesBillingMonth,
+  type CancellationFeeStatus,
+} from "./cancellation-fee";
 import type { RequestBefore } from "./describe";
 
 export interface RequestView {
@@ -12,6 +18,38 @@ export interface RequestView {
   /** 依頼元の職員（職員マスタ）。古い依頼は null */
   requestedByName: string | null;
   reviewedByName: string | null;
+  cancellationFeeUpdatedByName: string | null;
+}
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+async function attachRequestNames(supabase: Supabase, requests: Row<"requests">[]): Promise<RequestView[]> {
+  if (requests.length === 0) return [];
+
+  const residentIds = [...new Set(requests.map((r) => r.resident_id))];
+  const [residents, profiles, staff] = await Promise.all([
+    supabase.from("residents").select("id, name").in("id", residentIds),
+    supabase.from("profiles").select("id, display_name"),
+    supabase.from("staff").select("id, name"),
+  ]);
+  if (residents.error) throw new Error(`利用者を読み込めませんでした: ${residents.error.message}`);
+  if (profiles.error) throw new Error(`職員を読み込めませんでした: ${profiles.error.message}`);
+  if (staff.error) throw new Error(`職員マスタを読み込めませんでした: ${staff.error.message}`);
+
+  const residentName = new Map((residents.data ?? []).map((r) => [r.id, r.name]));
+  const accountName = new Map((profiles.data ?? []).map((p) => [p.id, p.display_name]));
+  const staffName = new Map((staff.data ?? []).map((s) => [s.id, s.name]));
+
+  return requests.map((request) => ({
+    request,
+    residentName: residentName.get(request.resident_id) ?? "（不明）",
+    createdByName: request.created_by ? (accountName.get(request.created_by) ?? null) : null,
+    requestedByName: request.requested_by_staff_id ? (staffName.get(request.requested_by_staff_id) ?? null) : null,
+    reviewedByName: request.reviewed_by ? (accountName.get(request.reviewed_by) ?? null) : null,
+    cancellationFeeUpdatedByName: request.cancellation_fee_updated_by
+      ? (accountName.get(request.cancellation_fee_updated_by) ?? null)
+      : null,
+  }));
 }
 
 /** 依頼の一覧（新しい順）。status を指定すると、その状態だけ。residentId を指定すると、その利用者だけ。 */
@@ -26,32 +64,72 @@ export async function loadRequests(options: { status?: Row<"requests">["status"]
   if (error) throw new Error(`依頼を読み込めませんでした: ${error.message}`);
   if (!requests || requests.length === 0) return [];
 
-  const residentIds = [...new Set(requests.map((r) => r.resident_id))];
-  const [residents, profiles, staff] = await Promise.all([
-    supabase.from("residents").select("id, name").in("id", residentIds),
-    supabase.from("profiles").select("id, display_name"),
-    supabase.from("staff").select("id, name"),
-  ]);
-  if (residents.error) throw new Error(`利用者を読み込めませんでした: ${residents.error.message}`);
-  if (profiles.error) throw new Error(`職員を読み込めませんでした: ${profiles.error.message}`);
+  return attachRequestNames(supabase, requests);
+}
 
-  if (staff.error) throw new Error(`職員マスタを読み込めませんでした: ${staff.error.message}`);
+const CANCELLATION_FEE_BATCH_SIZE = 1000;
 
-  const residentName = new Map((residents.data ?? []).map((r) => [r.id, r.name]));
-  const accountName = new Map((profiles.data ?? []).map((p) => [p.id, p.display_name]));
-  const staffName = new Map((staff.data ?? []).map((s) => [s.id, s.name]));
+/**
+ * 指定月のキャンセル料が記録された依頼の一覧（上限 200 件の制限なし）。
+ * 請求基準日（billingDateOfRequest）の降順、同日は created_at 降順で返す。
+ */
+export async function loadCancellationFeeRequests(opts: {
+  month: string;
+  status?: "all" | CancellationFeeStatus;
+}): Promise<RequestView[]> {
+  if (!isValidYearMonth(opts.month)) return [];
 
-  return requests.map((request) => ({
-    request,
-    residentName: residentName.get(request.resident_id) ?? "（不明）",
-    createdByName: request.created_by ? (accountName.get(request.created_by) ?? null) : null,
-    requestedByName: request.requested_by_staff_id ? (staffName.get(request.requested_by_staff_id) ?? null) : null,
-    reviewedByName: request.reviewed_by ? (accountName.get(request.reviewed_by) ?? null) : null,
-  }));
+  const supabase = await createClient();
+  const status = opts.status ?? "all";
+  const matched: Row<"requests">[] = [];
+
+  for (let offset = 0; ; offset += CANCELLATION_FEE_BATCH_SIZE) {
+    let query = supabase
+      .from("requests")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(offset, offset + CANCELLATION_FEE_BATCH_SIZE - 1);
+
+    if (status === "all") {
+      query = query.not("cancellation_fee_status", "is", null);
+    } else {
+      query = query.eq("cancellation_fee_status", status);
+    }
+
+    const { data, error } = await query;
+    if (error) throw new Error(`キャンセル料の依頼を読み込めませんでした: ${error.message}`);
+    const batch = data ?? [];
+    for (const r of batch) {
+      if (matchesBillingMonth(r, opts.month)) {
+        matched.push(r);
+      }
+    }
+    if (batch.length < CANCELLATION_FEE_BATCH_SIZE) break;
+  }
+
+  matched.sort((a, b) => {
+    const dateDiff = billingDateOfRequest(b).localeCompare(billingDateOfRequest(a));
+    if (dateDiff !== 0) return dateDiff;
+    return b.created_at.localeCompare(a.created_at);
+  });
+
+  return attachRequestNames(supabase, matched);
+}
+
+/** キャンセル料が「確認中」のまま未確定の依頼件数 */
+export async function countCheckingCancellationFees(): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("requests")
+    .select("id", { count: "exact", head: true })
+    .eq("cancellation_fee_status", "checking");
+  if (error) return 0;
+  return count ?? 0;
 }
 
 /** 依頼ごとの「変更前」（依頼の id → 変更前）。復元できない依頼は、含まれない */
-export async function loadRequestBefores(views: RequestView[]): Promise<Map<string, RequestBefore>> {
+export async function loadRequestBefores(views: readonly Pick<RequestView, "request">[]): Promise<Map<string, RequestBefore>> {
   const targets = views.filter(
     ({ request: r }) => r.kind === "diet_change" || r.kind === "temporary_change" || r.kind === "allergy_change",
   );

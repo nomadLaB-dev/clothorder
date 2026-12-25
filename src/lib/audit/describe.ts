@@ -1,5 +1,6 @@
 import { isRole, ROLE_LABELS } from "@/lib/auth/roles";
 import { MASTERS } from "@/lib/masters/config";
+import { CANCELLATION_FEE_STATUS_LABELS, isCancellationFeeStatus } from "@/lib/requests/cancellation-fee";
 import {
   REQUEST_KIND_LABELS,
   REQUEST_STATUS_LABELS,
@@ -50,7 +51,13 @@ const obj = (v: unknown): Json => (isObject(v) ? v : {});
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
 
 /** 変更として数えない項目（自動で変わる・記録の都合の項目） */
-const IGNORED_KEYS = new Set(["updated_at", "updated_by", "created_at"]);
+const IGNORED_KEYS = new Set([
+  "updated_at",
+  "updated_by",
+  "created_at",
+  "cancellation_fee_updated_at",
+  "cancellation_fee_updated_by",
+]);
 const isSecretKey = (key: string) => /password/i.test(key);
 
 const FIELD_LABELS: Record<string, string> = {
@@ -88,6 +95,10 @@ const FIELD_LABELS: Record<string, string> = {
   start_meal: "開始の食事",
   end_date: "終了日",
   end_meal: "終了の食事",
+  cancellation_fee_status: "キャンセル料",
+  cancellation_fee_meals: "対象食数",
+  cancellation_fee_yen: "金額（円）",
+  cancellation_fee_note: "キャンセル料メモ",
   // 設定
   facility_name: "施設名",
   kitchen_name: "厨房名",
@@ -117,6 +128,9 @@ function formatValue(key: string, table: string, value: unknown): string {
   }
   if (table === "requests" && key === "kind" && typeof value === "string" && value in REQUEST_KIND_LABELS) {
     return REQUEST_KIND_LABELS[value as RequestKind];
+  }
+  if (table === "requests" && key === "cancellation_fee_status" && isCancellationFeeStatus(value)) {
+    return CANCELLATION_FEE_STATUS_LABELS[value];
   }
   if (typeof value === "string") return truncate(value);
   if (typeof value === "number") return String(value);
@@ -159,6 +173,19 @@ function withName(title: string, name: string | null): string {
   return name ? `${title}（${name}）` : title;
 }
 
+const CANCELLATION_FEE_KEYS = [
+  "cancellation_fee_status",
+  "cancellation_fee_meals",
+  "cancellation_fee_yen",
+  "cancellation_fee_note",
+] as const;
+
+function hasCancellationFeeChange(before: Json, after: Json): boolean {
+  return CANCELLATION_FEE_KEYS.some(
+    (k) => JSON.stringify(before[k] ?? null) !== JSON.stringify(after[k] ?? null),
+  );
+}
+
 function titleOf(row: AuditLogLike, ctx: AuditDescribeContext): string {
   const { table_name: table, action } = row;
   const row0 = obj(row.new_data ?? row.old_data);
@@ -178,6 +205,9 @@ function titleOf(row: AuditLogLike, ctx: AuditDescribeContext): string {
           if (after.status === "approved") return `${label}の依頼を承認`;
           if (after.status === "rejected") return `${label}の依頼を否認`;
           if (after.status === "withdrawn") return `${label}の依頼を取り下げ`;
+        }
+        if (hasCancellationFeeChange(before, after)) {
+          return "キャンセル料の記録を更新";
         }
         return `${label}の依頼を更新`;
       }

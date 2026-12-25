@@ -73,6 +73,54 @@ describe("describeAuditLog", () => {
     expect(describeAuditLog(row("requests", "UPDATE", base, { ...base, status: "withdrawn" })).title).toBe("基本食箋の変更の依頼を取り下げ");
   });
 
+  it("依頼: キャンセル料の記録を更新（status が変わらないとき専用タイトルと日本語ラベル）", () => {
+    const before = {
+      kind: "cancellation",
+      status: "approved",
+      cancellation_fee_status: "checking",
+      cancellation_fee_meals: null,
+      cancellation_fee_yen: null,
+      cancellation_fee_note: null,
+      cancellation_fee_updated_by: null,
+      cancellation_fee_updated_at: null,
+    };
+    const after = {
+      ...before,
+      cancellation_fee_status: "incurred",
+      cancellation_fee_meals: 2,
+      cancellation_fee_yen: 1200,
+      cancellation_fee_note: "直前キャンセル",
+      cancellation_fee_updated_by: "u-kitchen",
+      cancellation_fee_updated_at: "2026-12-25T10:00:00Z",
+    };
+
+    const d = describeAuditLog(row("requests", "UPDATE", before, after));
+    expect(d.title).toBe("キャンセル料の記録を更新");
+    expect(d.changes).toEqual([
+      { key: "cancellation_fee_status", label: "キャンセル料", before: "確認中", after: "キャンセル料あり" },
+      { key: "cancellation_fee_meals", label: "対象食数", before: "（なし）", after: "2" },
+      { key: "cancellation_fee_yen", label: "金額（円）", before: "（なし）", after: "1200" },
+      { key: "cancellation_fee_note", label: "キャンセル料メモ", before: "（なし）", after: "直前キャンセル" },
+    ]);
+
+    // 承認と同時にキャンセル料を記録したときは「承認」タイトルを維持しつつ差分にキャンセル料が出る
+    const approveWithFee = describeAuditLog(
+      row(
+        "requests",
+        "UPDATE",
+        { kind: "cancellation", status: "pending", cancellation_fee_status: null },
+        { kind: "cancellation", status: "approved", cancellation_fee_status: "none" },
+      ),
+    );
+    expect(approveWithFee.title).toBe("欠食の依頼を承認");
+    expect(approveWithFee.changes).toContainEqual({
+      key: "cancellation_fee_status",
+      label: "キャンセル料",
+      before: "（なし）",
+      after: "キャンセル料なし",
+    });
+  });
+
   it("利用者の追加・変更", () => {
     expect(describeAuditLog(row("residents", "INSERT", null, { name: "山田 太郎" })).title).toBe("利用者を追加（山田 太郎）");
     const d = describeAuditLog(row("residents", "UPDATE", { name: "山田 太郎", room: 101 }, { name: "山田 太郎", room: 105 }));

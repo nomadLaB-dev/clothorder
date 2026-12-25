@@ -5,6 +5,12 @@ import { resolveErrorMessage, resolveSavedMessage } from "@/lib/flash-messages";
 import { daysBeforeLabel } from "@/lib/dates/deadline";
 import { formatJstDateTime } from "@/lib/dates/jst";
 import { loadMasters, toLookup } from "@/lib/diet/queries";
+import {
+  CANCELLATION_FEE_STATUS_LABELS,
+  formatMeals,
+  formatYen,
+  type CancellationFeeStatus,
+} from "@/lib/requests/cancellation-fee";
 import { describeRequestChange, describeRequestPayload } from "@/lib/requests/describe";
 import {
   REQUEST_KIND_LABELS,
@@ -12,11 +18,18 @@ import {
   deadlineStatusLabel,
   describeRequestPeriod,
 } from "@/lib/requests/kinds";
-import { loadRequestBefores, loadRequests } from "@/lib/requests/queries";
+import { countCheckingCancellationFees, loadRequestBefores, loadRequests } from "@/lib/requests/queries";
 import { loadDeadlineSettings } from "@/lib/settings/queries";
 import { termsFor } from "@/lib/terms/terms";
-import { approveRequestAction, rejectRequestAction, withdrawRequestAction } from "./actions";
+import { withdrawRequestAction } from "./actions";
+import { RequestReviewPanel } from "./review-panel";
 import { PageTitle } from "../page-title";
+
+function feeBadgeClass(status: CancellationFeeStatus): string {
+  if (status === "incurred") return "badge danger";
+  if (status === "checking") return "badge warn";
+  return "badge off";
+}
 
 export default async function RequestsPage({
   searchParams,
@@ -28,15 +41,18 @@ export default async function RequestsPage({
   const terms = termsFor(role);
   const canReview = hasPermission(role, "reviewRequest");
   const canSubmit = hasPermission(role, "submitRequest");
+  const canViewFees = hasPermission(role, "viewCancellationFees");
+  const canManageFees = hasPermission(role, "manageCancellationFees");
 
   const { tab, saved, error } = await searchParams;
   const savedMessage = resolveSavedMessage(saved)?.replace("依頼", terms.request) ?? null;
   const errorMessage = resolveErrorMessage(error);
   const showAll = tab === "all";
 
-  const [views, pendingViews, masters, deadline] = await Promise.all([
+  const [views, pendingViews, checkingCount, masters, deadline] = await Promise.all([
     loadRequests(showAll ? {} : { status: "pending" }),
     showAll ? loadRequests({ status: "pending" }) : Promise.resolve(null),
+    countCheckingCancellationFees(),
     loadMasters(),
     loadDeadlineSettings(),
   ]);
@@ -48,12 +64,13 @@ export default async function RequestsPage({
   const pastSecondCount = pendingList.filter((v) => v.request.deadline_status === "past_second").length;
   const pastFirstCount = pendingList.filter((v) => v.request.deadline_status === "past_first").length;
   const pastDeadlineCount = pastSecondCount + pastFirstCount;
+  const currentReturnTo = showAll ? "/requests?tab=all" : "/requests";
 
   return (
     <div className="stack">
       <div className="page-head">
         <div className="page-head-title">
-          <PageTitle tip={<>食事の形態の変更と食事停止は、介護施設の{terms.request}を厨房が承認すると反映されます。入所・退所・アレルギーの変更は、承認なしで即時反映され、厨房に通知されます。</>}>{terms.request}</PageTitle>
+          <PageTitle tip={<>食事の形態の変更と食事停止は、介護施設の{terms.request}を厨房が承認すると反映されます。入所・退所・アレルギーの変更は、承認なしで即時反映され、厨房に通知されます。締切超過などでキャンセル料が発生した場合は、承認時または承認後に記録できます。</>}>{terms.request}</PageTitle>
         </div>
         {canSubmit ? (
           <div className="page-actions">
@@ -118,6 +135,16 @@ export default async function RequestsPage({
             </span>
           ) : null}
         </Link>
+        {canViewFees ? (
+          <Link href="/requests/cancellation-fees">
+            キャンセル料・請求確認
+            {checkingCount > 0 ? (
+              <span className="count" style={{ marginLeft: "0.4rem" }}>
+                {checkingCount}
+              </span>
+            ) : null}
+          </Link>
+        ) : null}
         <Link href="/requests?tab=all" aria-current={showAll ? "page" : undefined}>
           すべて（履歴）
         </Link>
@@ -129,13 +156,22 @@ export default async function RequestsPage({
         </p>
       ) : null}
 
-      {views.map(({ request: r, residentName, createdByName, requestedByName, reviewedByName }) => {
+      {views.map(({ request: r, residentName, createdByName, requestedByName, reviewedByName, cancellationFeeUpdatedByName }) => {
         const lines = describeRequestPayload(r.kind, r.payload, lookup);
         const changes = describeRequestChange(r.kind, r.payload, befores.get(r.id), lookup);
         const pending = r.status === "pending";
+        const approved = r.status === "approved";
         const isDeadline =
           pending && (r.deadline_status === "past_second" || r.deadline_status === "past_first");
         const showActionRail = pending && (canReview || canSubmit);
+        const feeStatus = r.cancellation_fee_status;
+        const showFeeDetails =
+          approved &&
+          feeStatus !== null &&
+          (feeStatus === "incurred" ||
+            feeStatus === "checking" ||
+            r.cancellation_fee_note !== null ||
+            r.cancellation_fee_updated_at !== null);
 
         const statusBadgeClass =
           r.status === "pending"
@@ -168,6 +204,11 @@ export default async function RequestsPage({
                 <span className={statusBadgeClass}>
                   {r.auto_applied ? "自動で反映" : REQUEST_STATUS_LABELS[r.status]}
                 </span>
+                {approved && feeStatus ? (
+                  <span className={feeBadgeClass(feeStatus)}>
+                    {CANCELLATION_FEE_STATUS_LABELS[feeStatus]}
+                  </span>
+                ) : null}
                 {r.deadline_status === "past_second" ? (
                   <span className="badge danger">{deadlineStatusLabel("past_second", deadline)}</span>
                 ) : r.deadline_status === "past_first" ? (
@@ -223,6 +264,33 @@ export default async function RequestsPage({
                 </div>
               ) : null}
 
+              {showFeeDetails && feeStatus ? (
+                <div
+                  className={`fee-summary-box ${
+                    feeStatus === "incurred" ? "is-incurred" : feeStatus === "checking" ? "is-checking" : ""
+                  }`}
+                >
+                  <div className="fee-summary-head num">
+                    <strong>キャンセル料：{CANCELLATION_FEE_STATUS_LABELS[feeStatus]}</strong>
+                    {feeStatus === "incurred" ? (
+                      <>
+                        <span>対象食数: {formatMeals(r.cancellation_fee_meals)}</span>
+                        <span>金額: {formatYen(r.cancellation_fee_yen)}</span>
+                      </>
+                    ) : null}
+                  </div>
+                  {r.cancellation_fee_note ? (
+                    <div className="fee-summary-note">メモ：{r.cancellation_fee_note}</div>
+                  ) : null}
+                  {r.cancellation_fee_updated_at ? (
+                    <div className="muted num" style={{ fontSize: "0.78rem" }}>
+                      更新: {formatJstDateTime(r.cancellation_fee_updated_at)}
+                      {cancellationFeeUpdatedByName ? `（${cancellationFeeUpdatedByName}）` : "（自動設定）"}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
               {r.status === "rejected" && r.review_note ? (
                 <div className="banner error" style={{ padding: "0.45rem 0.7rem", fontSize: "0.88rem" }}>
                   <strong>否認の理由：</strong>
@@ -241,34 +309,29 @@ export default async function RequestsPage({
                   ? ` ／ 取り下げ: ${formatJstDateTime(r.withdrawn_at)}${r.withdrawn_reason ? `（${r.withdrawn_reason}）` : ""}`
                   : ""}
               </div>
+
+              {approved && canManageFees ? (
+                <RequestReviewPanel
+                  key={`${r.id}-${r.cancellation_fee_updated_at ?? ""}`}
+                  mode="edit"
+                  requestId={r.id}
+                  initialStatus={r.cancellation_fee_status}
+                  initialMeals={r.cancellation_fee_meals}
+                  initialYen={r.cancellation_fee_yen}
+                  initialNote={r.cancellation_fee_note}
+                  returnTo={currentReturnTo}
+                />
+              ) : null}
             </div>
 
             {showActionRail ? (
               <div className="actions">
                 {canReview ? (
-                  <>
-                    <form action={approveRequestAction}>
-                      <input type="hidden" name="id" value={r.id} />
-                      <button className="button" type="submit" style={{ width: "100%" }}>
-                        承認する
-                      </button>
-                    </form>
-                    <form
-                      action={rejectRequestAction}
-                      style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "0.4rem", alignItems: "center" }}
-                    >
-                      <input type="hidden" name="id" value={r.id} />
-                      <input
-                        type="text"
-                        name="note"
-                        placeholder="否認の理由（任意）"
-                        aria-label="否認の理由"
-                      />
-                      <button className="button danger small" type="submit">
-                        否認する
-                      </button>
-                    </form>
-                  </>
+                  <RequestReviewPanel
+                    mode="approve"
+                    requestId={r.id}
+                    deadlineStatus={r.deadline_status}
+                  />
                 ) : null}
                 {canSubmit ? (
                   <form action={withdrawRequestAction}>

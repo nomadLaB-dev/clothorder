@@ -1767,11 +1767,13 @@ ul.lines li > span:last-child {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  min-width: 15.5rem;
+  min-width: 17.5rem;
+  max-width: 22rem;
   align-items: stretch;
 }
 
-.request-card .actions input[type="text"] {
+.request-card .actions input[type="text"],
+.request-card .actions input[type="number"] {
   font: inherit;
   font-size: 0.86rem;
   padding: 0.42rem 0.6rem;
@@ -1782,6 +1784,181 @@ ul.lines li > span:last-child {
   width: 100%;
 }
 
+.fee-review-form {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.fee-deadline-hint {
+  padding: 0.45rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.fee-radio-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.fee-radio-legend {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 0;
+}
+
+.fee-radio-group {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.fee-radio-group-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fee-radio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.36rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.fee-radio-pill:hover {
+  background: var(--surface-hover);
+}
+
+.fee-radio-pill:has(input:checked) {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.fee-radio-pill.warn:has(input:checked) {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.fee-radio-pill.danger:has(input:checked) {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.fee-inputs-box {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+}
+
+.fee-fields-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.fee-field {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.fee-field > label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.fee-field input {
+  font: inherit;
+  font-size: 0.86rem;
+  padding: 0.38rem 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  width: 100%;
+}
+
+.fee-field input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.fee-summary-box {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  font-size: 0.88rem;
+}
+
+.fee-summary-box.is-incurred {
+  border-color: var(--danger-border);
+  background: color-mix(in srgb, var(--danger-bg) 55%, var(--surface));
+}
+
+.fee-summary-box.is-checking {
+  border-color: var(--warn-border);
+  background: color-mix(in srgb, var(--warn-bg) 55%, var(--surface));
+}
+
+.fee-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  align-items: baseline;
+}
+
+.fee-summary-note {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.fee-edit-details {
+  margin: 0.2rem 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.35rem 0.75rem;
+  background: var(--surface-subtle);
+}
+
+.fee-edit-details > summary {
+  font-size: 0.84rem;
+  color: var(--primary);
+  padding: 0.2rem 0;
+}
+
+.fee-edit-form {
+  padding: 0.5rem 0 0.35rem;
+  max-width: 34rem;
+}
+
+.fee-edit-submit {
+  width: fit-content;
+  min-width: 8rem;
+}
+
 @media (max-width: 960px) {
   .request-card {
     grid-template-columns: 1fr;
@@ -1789,6 +1966,7 @@ ul.lines li > span:last-child {
 
   .request-card .actions {
     min-width: 0;
+    max-width: none;
   }
 }
 

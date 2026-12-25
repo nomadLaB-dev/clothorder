@@ -11,11 +11,12 @@ import { safeNextPath } from "@/lib/auth/redirect";
 import type { AllergyJson, DietProfileJson } from "@/lib/diet/form";
 import { termsFor } from "@/lib/terms/terms";
 import { mapDbErrorToCode, type ErrorCode, type SavedCode } from "@/lib/flash-messages";
+import { parseCancellationFeeInput } from "@/lib/requests/cancellation-fee";
 import { parseRequestForm, type RequestArgs } from "@/lib/requests/form";
 import { isPastTargetDate, PAST_TARGET_MESSAGE } from "@/lib/dates/deadline";
 import { rejectsPastTarget, requestTargetDate, requiresApproval } from "@/lib/requests/kinds";
 import { checksStay, describeStayViolation, type StayPeriod } from "@/lib/requests/stay";
-import { notifySlackForRequest } from "@/lib/slack/notify";
+import { notifySlackForCancellationFee, notifySlackForRequest } from "@/lib/slack/notify";
 import { createClient } from "@/lib/supabase/server";
 
 export interface RequestFormState {
@@ -26,7 +27,6 @@ export interface RequestFormState {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_MEMO_LENGTH = 1000;
 const MAX_NOTE_LENGTH = 500;
-const MAX_REVIEW_NOTE_LENGTH = 1000;
 
 function text(formData: FormData, name: string): string {
   const v = formData.get(name);
@@ -39,6 +39,32 @@ function backSaved(code: SavedCode): never {
 
 function backError(code: ErrorCode): never {
   redirect(`/requests?error=${code}`);
+}
+
+const ALLOWED_RETURN_PATHS = new Set(["/requests", "/requests/cancellation-fees"]);
+
+/** キャンセル料更新後の戻り先を /requests 系パスに限定して検証する（オープンリダイレクト防止） */
+function safeRequestsReturnTo(raw: string): string {
+  const candidate = safeNextPath(raw, "/requests");
+  try {
+    const url = new URL(candidate, "http://localhost");
+    if (!ALLOWED_RETURN_PATHS.has(url.pathname)) return "/requests";
+    url.searchParams.delete("saved");
+    url.searchParams.delete("error");
+    const qs = url.searchParams.toString();
+    return qs ? `${url.pathname}?${qs}` : url.pathname;
+  } catch {
+    return "/requests";
+  }
+}
+
+function redirectToWithFlash(returnTo: string, key: "saved", code: SavedCode): never;
+function redirectToWithFlash(returnTo: string, key: "error", code: ErrorCode): never;
+function redirectToWithFlash(returnTo: string, key: "saved" | "error", code: SavedCode | ErrorCode): never {
+  const url = new URL(safeRequestsReturnTo(returnTo), "http://localhost");
+  url.searchParams.set(key, code);
+  const qs = url.searchParams.toString();
+  redirect(`${url.pathname}?${qs}`);
 }
 
 function isOptionalUuid(value: unknown): boolean {
@@ -165,7 +191,7 @@ export async function submitRequestAction(_prev: RequestFormState, formData: For
   return { error: null, message: requiresApproval(a.kind) ? sentMessage(terms.request) : APPLIED_MESSAGE };
 }
 
-/** 承認（厨房・システム管理者） */
+/** 承認（厨房・システム管理者）。必要に応じてキャンセル料も同時に記録する。 */
 export async function approveRequestAction(formData: FormData) {
   const auth = await requireAuth();
   if (!hasPermission(auth.profile.role, "reviewRequest")) backError("forbidden");
@@ -173,31 +199,98 @@ export async function approveRequestAction(formData: FormData) {
   const id = text(formData, "id");
   if (!UUID_RE.test(id)) backError("invalid_input");
 
+  const rawFeeStatus = text(formData, "cancellation_fee_status") || "none";
+  const parsedFee = parseCancellationFeeInput({
+    status: rawFeeStatus,
+    meals: text(formData, "cancellation_fee_meals"),
+    yen: text(formData, "cancellation_fee_yen"),
+    note: text(formData, "cancellation_fee_note"),
+  });
+  if (!parsedFee.ok) backError(parsedFee.errorCode);
+  const fee = parsedFee.value;
+
   const supabase = await createClient();
-  const { error } = await supabase.rpc("approve_request", { p_request_id: id });
+  const { error } = await supabase.rpc("approve_request", {
+    p_request_id: id,
+    p_cancellation_fee_status: fee.status ?? undefined,
+    p_cancellation_fee_meals: fee.meals ?? undefined,
+    p_cancellation_fee_yen: fee.yen ?? undefined,
+    p_cancellation_fee_note: fee.note ?? undefined,
+  });
   if (error) backError(mapDbErrorToCode(error));
 
+  if (fee.status === "incurred") {
+    after(() => notifySlackForCancellationFee(id));
+  }
+
+  revalidatePath("/requests");
+  revalidatePath("/requests/cancellation-fees");
+  revalidatePath("/");
+  revalidatePath("/kitchen");
+  revalidatePath("/residents");
+  revalidatePath("/cards");
   revalidatePath("/", "layout");
-  backSaved("approved");
+  backSaved(fee.status === "incurred" ? "approved_with_fee" : "approved");
 }
 
-/** 否認（厨房・システム管理者）。何も反映しない。理由を残す。 */
-export async function rejectRequestAction(formData: FormData) {
+/** 承認済み依頼のキャンセル料を記録・更新する（厨房・システム管理者）。 */
+export async function updateCancellationFeeAction(formData: FormData) {
+  const returnTo = safeRequestsReturnTo(text(formData, "return_to"));
   const auth = await requireAuth();
-  if (!hasPermission(auth.profile.role, "reviewRequest")) backError("forbidden");
+  if (!hasPermission(auth.profile.role, "manageCancellationFees")) {
+    redirectToWithFlash(returnTo, "error", "forbidden");
+  }
 
-  const id = text(formData, "id");
-  if (!UUID_RE.test(id)) backError("invalid_input");
+  const requestId = text(formData, "request_id");
+  if (!UUID_RE.test(requestId)) {
+    redirectToWithFlash(returnTo, "error", "invalid_input");
+  }
 
-  const note = text(formData, "note");
-  if (note.length > MAX_REVIEW_NOTE_LENGTH) backError("invalid_input");
+  const parsedFee = parseCancellationFeeInput({
+    status: text(formData, "cancellation_fee_status"),
+    meals: text(formData, "cancellation_fee_meals"),
+    yen: text(formData, "cancellation_fee_yen"),
+    note: text(formData, "cancellation_fee_note"),
+  });
+  if (!parsedFee.ok) {
+    redirectToWithFlash(returnTo, "error", parsedFee.errorCode);
+  }
+  const fee = parsedFee.value;
+  if (!fee.status) {
+    redirectToWithFlash(returnTo, "error", "invalid_fee_status");
+  }
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("reject_request", { p_request_id: id, p_note: note });
-  if (error) backError(mapDbErrorToCode(error));
+  const { data: prev } = await supabase
+    .from("requests")
+    .select("cancellation_fee_status, cancellation_fee_meals, cancellation_fee_yen, cancellation_fee_note")
+    .eq("id", requestId)
+    .maybeSingle();
 
-  revalidatePath("/", "layout");
-  backSaved("rejected");
+  const { error } = await supabase.rpc("update_request_cancellation_fee", {
+    p_request_id: requestId,
+    p_cancellation_fee_status: fee.status,
+    p_cancellation_fee_meals: fee.meals ?? undefined,
+    p_cancellation_fee_yen: fee.yen ?? undefined,
+    p_cancellation_fee_note: fee.note ?? undefined,
+  });
+  if (error) {
+    redirectToWithFlash(returnTo, "error", mapDbErrorToCode(error));
+  }
+
+  const shouldNotify =
+    fee.status === "incurred" &&
+    (prev?.cancellation_fee_status !== "incurred" ||
+      prev?.cancellation_fee_meals !== fee.meals ||
+      prev?.cancellation_fee_yen !== fee.yen ||
+      prev?.cancellation_fee_note !== fee.note);
+  if (shouldNotify) {
+    after(() => notifySlackForCancellationFee(requestId));
+  }
+
+  revalidatePath("/requests");
+  revalidatePath("/requests/cancellation-fees");
+  redirectToWithFlash(returnTo, "saved", "cancellation_fee_saved");
 }
 
 /** 取り下げ（介護施設・システム管理者）。承認される前の依頼だけ。 */

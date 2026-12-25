@@ -28,6 +28,11 @@ describe("resolveSavedMessage / resolveErrorMessage", () => {
       "role_changed",
       "account_deactivated",
       "account_reactivated",
+      "slack_saved",
+      "slack_cleared",
+      "slack_test_sent",
+      "cancellation_fee_saved",
+      "approved_with_fee",
     ];
     for (const c of codes) {
       expect(resolveSavedMessage(c)).toBeTruthy();
@@ -55,6 +60,13 @@ describe("resolveSavedMessage / resolveErrorMessage", () => {
       "last_owner",
       "email_taken",
       "admin_unavailable",
+      "invalid_slack_webhook",
+      "slack_test_failed",
+      "invalid_fee_status",
+      "invalid_fee_meals",
+      "invalid_fee_yen",
+      "invalid_fee_note",
+      "fee_not_approved",
       "unknown",
     ];
     for (const c of codes) {
@@ -117,5 +129,23 @@ describe("mapDbErrorToCode", () => {
     expect(mapDbErrorToCode({ code: "23514", message: "一度に記録できるのは、500 枚までです" })).toBe("too_many_items");
     expect(mapDbErrorToCode({ code: "XX000" })).toBe("save_failed");
     expect(mapDbErrorToCode(null)).toBe("unknown");
+  });
+
+  it("キャンセル料関連の DB エラーを専用 ErrorCode に変換する", () => {
+    expect(mapDbErrorToCode({ code: "23514", message: "承認済みの依頼だけキャンセル料を更新できます" })).toBe(
+      "fee_not_approved",
+    );
+    expect(mapDbErrorToCode({ code: "23514", message: "キャンセル料の対象食数は 1〜100 の整数で指定してください" })).toBe(
+      "invalid_fee_meals",
+    );
+    expect(mapDbErrorToCode({ code: "23514", message: "キャンセル料の金額は 0〜1000000 円で指定してください" })).toBe(
+      "invalid_fee_yen",
+    );
+    expect(mapDbErrorToCode({ code: "23514", message: "キャンセル料のメモは 1000 文字までです" })).toBe(
+      "invalid_fee_note",
+    );
+    expect(mapDbErrorToCode({ code: "23514", message: "キャンセル料の区分を指定してください" })).toBe(
+      "invalid_fee_status",
+    );
   });
 });

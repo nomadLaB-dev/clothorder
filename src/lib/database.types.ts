@@ -575,17 +575,23 @@ isOneToOne: false
                   ]
                 },"requests": {
                   Row: {
-                    "auto_applied": boolean,"created_at": string,"created_by": string | null,"deadline_status": string,"end_date": string | null,"end_meal": Database["public"]['Enums']["meal_slot"] | null,"id": string,"kind": Database["public"]['Enums']["request_kind"],"memo": string | null,"payload": NonNullable<Json>,"requested_by_staff_id": string | null,"resident_id": string,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"start_date": string | null,"start_meal": Database["public"]['Enums']["meal_slot"] | null,"status": Database["public"]['Enums']["request_status"],"withdrawn_at": string | null,"withdrawn_reason": string | null
+                    "auto_applied": boolean,"cancellation_fee_meals": number | null,"cancellation_fee_note": string | null,"cancellation_fee_status": Database["public"]['Enums']["cancellation_fee_status"] | null,"cancellation_fee_updated_at": string | null,"cancellation_fee_updated_by": string | null,"cancellation_fee_yen": number | null,"created_at": string,"created_by": string | null,"deadline_status": string,"end_date": string | null,"end_meal": Database["public"]['Enums']["meal_slot"] | null,"id": string,"kind": Database["public"]['Enums']["request_kind"],"memo": string | null,"payload": NonNullable<Json>,"requested_by_staff_id": string | null,"resident_id": string,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"start_date": string | null,"start_meal": Database["public"]['Enums']["meal_slot"] | null,"status": Database["public"]['Enums']["request_status"],"withdrawn_at": string | null,"withdrawn_reason": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "auto_applied"?: boolean,"created_at"?: string,"created_by"?: string | null,"deadline_status"?: string,"end_date"?: string | null,"end_meal"?: Database["public"]['Enums']["meal_slot"] | null,"id"?: string,"kind": Database["public"]['Enums']["request_kind"],"memo"?: string | null,"payload"?: NonNullable<Json>,"requested_by_staff_id"?: string | null,"resident_id": string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"start_date"?: string | null,"start_meal"?: Database["public"]['Enums']["meal_slot"] | null,"status"?: Database["public"]['Enums']["request_status"],"withdrawn_at"?: string | null,"withdrawn_reason"?: string | null
+                    "auto_applied"?: boolean,"cancellation_fee_meals"?: number | null,"cancellation_fee_note"?: string | null,"cancellation_fee_status"?: Database["public"]['Enums']["cancellation_fee_status"] | null,"cancellation_fee_updated_at"?: string | null,"cancellation_fee_updated_by"?: string | null,"cancellation_fee_yen"?: number | null,"created_at"?: string,"created_by"?: string | null,"deadline_status"?: string,"end_date"?: string | null,"end_meal"?: Database["public"]['Enums']["meal_slot"] | null,"id"?: string,"kind": Database["public"]['Enums']["request_kind"],"memo"?: string | null,"payload"?: NonNullable<Json>,"requested_by_staff_id"?: string | null,"resident_id": string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"start_date"?: string | null,"start_meal"?: Database["public"]['Enums']["meal_slot"] | null,"status"?: Database["public"]['Enums']["request_status"],"withdrawn_at"?: string | null,"withdrawn_reason"?: string | null
                   }
                   Update: {
-                    "auto_applied"?: boolean,"created_at"?: string,"created_by"?: string | null,"deadline_status"?: string,"end_date"?: string | null,"end_meal"?: Database["public"]['Enums']["meal_slot"] | null,"id"?: string,"kind"?: Database["public"]['Enums']["request_kind"],"memo"?: string | null,"payload"?: NonNullable<Json>,"requested_by_staff_id"?: string | null,"resident_id"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"start_date"?: string | null,"start_meal"?: Database["public"]['Enums']["meal_slot"] | null,"status"?: Database["public"]['Enums']["request_status"],"withdrawn_at"?: string | null,"withdrawn_reason"?: string | null
+                    "auto_applied"?: boolean,"cancellation_fee_meals"?: number | null,"cancellation_fee_note"?: string | null,"cancellation_fee_status"?: Database["public"]['Enums']["cancellation_fee_status"] | null,"cancellation_fee_updated_at"?: string | null,"cancellation_fee_updated_by"?: string | null,"cancellation_fee_yen"?: number | null,"created_at"?: string,"created_by"?: string | null,"deadline_status"?: string,"end_date"?: string | null,"end_meal"?: Database["public"]['Enums']["meal_slot"] | null,"id"?: string,"kind"?: Database["public"]['Enums']["request_kind"],"memo"?: string | null,"payload"?: NonNullable<Json>,"requested_by_staff_id"?: string | null,"resident_id"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"start_date"?: string | null,"start_meal"?: Database["public"]['Enums']["meal_slot"] | null,"status"?: Database["public"]['Enums']["request_status"],"withdrawn_at"?: string | null,"withdrawn_reason"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "requests_cancellation_fee_updated_by_fkey"
+      columns: ["cancellation_fee_updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "requests_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -908,7 +914,7 @@ isOneToOne: false
           }
           Functions: {
             "approve_request":
-{ Args: { "p_request_id": string }; Returns: undefined
+{ Args: { "p_cancellation_fee_meals"?: number,"p_cancellation_fee_note"?: string,"p_cancellation_fee_status"?: Database["public"]['Enums']["cancellation_fee_status"],"p_cancellation_fee_yen"?: number,"p_request_id": string }; Returns: undefined
                            },
 "create_account_profile":
 { Args: { "p_display_name": string,"p_role": Database["public"]['Enums']["user_role"],"p_user_id": string }; Returns: undefined
@@ -1041,6 +1047,9 @@ isOneToOne: false
 "update_leftover":
 { Args: { "p_allergy": Json,"p_expires_on": string,"p_id": string,"p_name": string,"p_note"?: string,"p_quantity": number,"p_reason"?: Database["public"]['Enums']["leftover_reason"] }; Returns: undefined
                            },
+"update_request_cancellation_fee":
+{ Args: { "p_cancellation_fee_meals"?: number,"p_cancellation_fee_note"?: string,"p_cancellation_fee_status": Database["public"]['Enums']["cancellation_fee_status"],"p_cancellation_fee_yen"?: number,"p_request_id": string }; Returns: undefined
+                           },
 "update_serve_times":
 { Args: { "p_asa": string,"p_hiru": string,"p_yoru": string }; Returns: undefined
                            },
@@ -1052,7 +1061,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "allergy_status": "unconfirmed"|"none"|"present","exception_kind": "cancellation"|"diet_override","leftover_reason": "cancellation"|"vendor_allergen"|"other","leftover_status": "active"|"used_up"|"discarded","meal_slot": "asa"|"hiru"|"yoru","notification_kind": "request_received"|"admitted"|"discharged"|"allergy_changed","request_kind": "admission"|"discharge"|"diet_change"|"allergy_change"|"temporary_change"|"cancellation"|"resume"|"snack_change","request_status": "pending"|"approved"|"rejected"|"withdrawn","user_role": "owner"|"facility"|"kitchen"
+            "allergy_status": "unconfirmed"|"none"|"present","cancellation_fee_status": "checking"|"none"|"incurred","exception_kind": "cancellation"|"diet_override","leftover_reason": "cancellation"|"vendor_allergen"|"other","leftover_status": "active"|"used_up"|"discarded","meal_slot": "asa"|"hiru"|"yoru","notification_kind": "request_received"|"admitted"|"discharged"|"allergy_changed","request_kind": "admission"|"discharge"|"diet_change"|"allergy_change"|"temporary_change"|"cancellation"|"resume"|"snack_change","request_status": "pending"|"approved"|"rejected"|"withdrawn","user_role": "owner"|"facility"|"kitchen"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1172,7 +1181,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "allergy_status": ["unconfirmed", "none", "present"],"exception_kind": ["cancellation", "diet_override"],"leftover_reason": ["cancellation", "vendor_allergen", "other"],"leftover_status": ["active", "used_up", "discarded"],"meal_slot": ["asa", "hiru", "yoru"],"notification_kind": ["request_received", "admitted", "discharged", "allergy_changed"],"request_kind": ["admission", "discharge", "diet_change", "allergy_change", "temporary_change", "cancellation", "resume", "snack_change"],"request_status": ["pending", "approved", "rejected", "withdrawn"],"user_role": ["owner", "facility", "kitchen"]
+            "allergy_status": ["unconfirmed", "none", "present"],"cancellation_fee_status": ["checking", "none", "incurred"],"exception_kind": ["cancellation", "diet_override"],"leftover_reason": ["cancellation", "vendor_allergen", "other"],"leftover_status": ["active", "used_up", "discarded"],"meal_slot": ["asa", "hiru", "yoru"],"notification_kind": ["request_received", "admitted", "discharged", "allergy_changed"],"request_kind": ["admission", "discharge", "diet_change", "allergy_change", "temporary_change", "cancellation", "resume", "snack_change"],"request_status": ["pending", "approved", "rejected", "withdrawn"],"user_role": ["owner", "facility", "kitchen"]
           }
         }
 } as const

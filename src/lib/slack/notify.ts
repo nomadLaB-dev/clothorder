@@ -1,7 +1,15 @@
 import "server-only";
+import type { MealSlot } from "@/lib/diet/labels";
 import { loadMasters, toLookup } from "@/lib/diet/queries";
 import type { NotificationKind } from "@/lib/notifications/describe";
+import {
+  billingDateOfRequest,
+  formatMeals,
+  isValidYearMonth,
+  type CancellationFeeStatus,
+} from "@/lib/requests/cancellation-fee";
 import { describeRequestChange, describeRequestPayload, diffRequestLines, type DiffRow } from "@/lib/requests/describe";
+import { describeRequestPeriod, REQUEST_KIND_LABELS, type RequestKind } from "@/lib/requests/kinds";
 import { loadRequestBefores } from "@/lib/requests/queries";
 import { createClient } from "@/lib/supabase/server";
 import { buildChangeMessage, detailUrl, resolveBaseUrl, type SlackMessage } from "./blocks";
@@ -123,4 +131,118 @@ export async function notifySlackForAdmission(residentId: string): Promise<void>
     .limit(1)
     .maybeSingle();
   if (data) await notifySlackForRequest(data.id);
+}
+
+export interface CancellationFeeMessageInput {
+  residentName: string;
+  kind: RequestKind;
+  startDate: string | null;
+  startMeal: MealSlot | null;
+  endDate: string | null;
+  endMeal: MealSlot | null;
+  createdAt: string;
+  meals: number | null;
+  yen: number | null;
+  note: string | null;
+  baseUrl?: string;
+}
+
+/** キャンセル料発生の通知を Slack のメッセージにする（純粋関数） */
+export function buildCancellationFeeMessage(input: CancellationFeeMessageInput): SlackMessage {
+  const period = describeRequestPeriod({
+    kind: input.kind,
+    start_date: input.startDate,
+    start_meal: input.startMeal,
+    end_date: input.endDate,
+    end_meal: input.endMeal,
+  });
+  const lines: string[] = [`依頼の種類：${REQUEST_KIND_LABELS[input.kind]}`];
+  if (input.meals !== null) {
+    lines.push(`対象食数：${formatMeals(input.meals)}`);
+  }
+  lines.push(input.yen !== null ? `金額：${input.yen.toLocaleString("ja-JP")} 円` : "金額未入力");
+  const trimmedNote = input.note?.trim();
+  if (trimmedNote) {
+    lines.push(`メモ：${trimmedNote}`);
+  }
+
+  const month = billingDateOfRequest({
+    start_date: input.startDate,
+    end_date: input.endDate,
+    created_at: input.createdAt,
+  }).slice(0, 7);
+  const href = isValidYearMonth(month)
+    ? `/requests/cancellation-fees?month=${month}`
+    : "/requests/cancellation-fees";
+
+  return buildChangeMessage({
+    title: "キャンセル料が発生しました",
+    danger: true,
+    residentName: input.residentName,
+    changeDate: period === "—" ? null : period,
+    lines,
+    detailUrl: detailUrl(input.baseUrl, href),
+  });
+}
+
+interface RequestWithCancellationFee {
+  id: string;
+  resident_id: string;
+  kind: RequestKind;
+  start_date: string | null;
+  start_meal: MealSlot | null;
+  end_date: string | null;
+  end_meal: MealSlot | null;
+  created_at: string;
+  cancellation_fee_status?: CancellationFeeStatus | null;
+  cancellation_fee_meals?: number | null;
+  cancellation_fee_yen?: number | null;
+  cancellation_fee_note?: string | null;
+}
+
+/**
+ * キャンセル料が「発生あり（incurred）」として記録された依頼を Slack に通知する。
+ * Webhook 未設定・対象外ステータス・失敗時は例外を投げず、個人情報もログに出さない。
+ */
+export async function notifySlackForCancellationFee(requestId: string): Promise<void> {
+  try {
+    const webhookUrl = await loadWebhookUrl();
+    if (!webhookUrl) return;
+
+    const supabase = await createClient();
+    const { data: req, error } = await supabase
+      .from("requests")
+      .select("*")
+      .eq("id", requestId)
+      .maybeSingle();
+    if (error || !req) return;
+
+    const r = req as RequestWithCancellationFee;
+    if (r.cancellation_fee_status !== "incurred") return;
+
+    const { data: resident } = await supabase
+      .from("residents")
+      .select("name")
+      .eq("id", r.resident_id)
+      .maybeSingle();
+
+    await postToSlack(
+      buildCancellationFeeMessage({
+        residentName: resident?.name ?? "（不明）",
+        kind: r.kind,
+        startDate: r.start_date,
+        startMeal: r.start_meal,
+        endDate: r.end_date,
+        endMeal: r.end_meal,
+        createdAt: r.created_at,
+        meals: r.cancellation_fee_meals ?? null,
+        yen: r.cancellation_fee_yen ?? null,
+        note: r.cancellation_fee_note ?? null,
+        baseUrl: resolveBaseUrl(process.env),
+      }),
+      webhookUrl,
+    );
+  } catch (e) {
+    console.error("Slack へのキャンセル料通知の準備に失敗しました", e instanceof Error ? e.name : "unknown");
+  }
 }

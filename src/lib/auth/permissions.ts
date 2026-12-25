@@ -30,6 +30,10 @@ export const PERMISSIONS = {
   manageStaff: ["facility", "owner"],
   /** 食札を印刷する・印刷したと記録する（介護施設は使わない） */
   manageCards: ["kitchen", "owner"],
+  /** キャンセル料の月次見直し一覧・CSV・利用者別明細 PDF を閲覧する */
+  viewCancellationFees: ["owner", "facility", "kitchen"],
+  /** キャンセル料の区分・食数・金額・メモを記録・更新する */
+  manageCancellationFees: ["owner", "kitchen"],
   /** 操作ログ・食事の提供記録を、見る・CSV で出す。システム管理者だけ（DB の audit_logs・meal_records などの RLS と同じ） */
   viewAuditLogs: ["owner"],
 } as const satisfies Record<string, readonly Role[]>;

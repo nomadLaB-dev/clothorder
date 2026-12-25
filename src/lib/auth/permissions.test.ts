@@ -80,4 +80,10 @@ describe("hasPermission", () => {
   it("介護施設は、調理のマスタを編集できない", () => {
     expect(hasPermission("facility", "manageCookingMasters")).toBe(false);
   });
+
+  it("キャンセル料の閲覧は全ロール、記録・更新は厨房とシステム管理者だけ", () => {
+    expect(allowed("viewCancellationFees")).toEqual(["owner", "facility", "kitchen"]);
+    expect(allowed("manageCancellationFees")).toEqual(["owner", "kitchen"]);
+    expect(hasPermission("facility", "manageCancellationFees")).toBe(false);
+  });
 });
