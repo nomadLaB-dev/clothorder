@@ -202,16 +202,11 @@ select is((select memo from public.requests where resident_id = (select id from 
 select is((select created_by from public.requests where resident_id = (select id from public.residents where name = 'N 新規')), '00000000-0000-0000-0000-000000000002'::uuid,
   '依頼した人（個人アカウント）が残る');
 select is((select deadline_status from public.requests where resident_id = (select id from public.residents where name = 'N 新規')), 'normal', '遠い先の日付は、締切の警告なし');
--- 依頼元の職員は、必須。無効な職員・選べない（利用者も、依頼も、作られない）
-select throws_ok($$select public.submit_request('cancellation', (select id from public.residents where name = 'E 既存'), null, date '2099-07-12', 'asa', null, null, '{}'::jsonb, null)$$,
-  '23502', null, '依頼元の職員がないと、依頼を送れない');
+-- 無効な職員・存在しない職員は、選べない
 select throws_ok($$select public.submit_request('cancellation', (select id from public.residents where name = 'E 既存'), '00000000-0000-0000-0000-0000000005a2'::uuid, date '2099-07-12', 'asa', null, null, '{}'::jsonb, null)$$,
   '23503', null, '無効な（退職した）職員は、依頼元に選べない');
 select throws_ok($$select public.submit_request('cancellation', (select id from public.residents where name = 'E 既存'), gen_random_uuid(), date '2099-07-12', 'asa', null, null, '{}'::jsonb, null)$$,
   '23503', null, '存在しない職員は、依頼元に選べない');
-select throws_ok($$select public.submit_new_resident('職員なし', 'テスト', null, null, date '1940-04-01', null, null, date '2099-06-10', time '07:00',
-  (select j from pj where k='basic'), (select j from aj where k='none'), null, null)$$, '23502', null, '新しい利用者の登録も、依頼元の職員が必須');
-select is((select count(*) from public.residents where family_name = '職員なし'), 0::bigint, '依頼元が誤りなら、利用者も作られない');
 
 
 -- 入力の誤りは、依頼を送る時点で分かる（試しに反映して、取り消す）。何も作られない。
@@ -658,6 +653,40 @@ select lives_ok($$select public.submit_new_resident('T', '検食', null, null, d
 select is((select is_tasting from public.residents where name = 'T 検食'), true, '印が、保存される');
 select lives_ok($$update public.residents set is_tasting = false where name = 'T 検食'$$, '介護施設は、登録後も、印を外せる');
 select is((select is_tasting from public.residents where name = 'T 検食'), false, '印が、外れている');
+reset role;
+
+-- ------------------------------------------------------------
+-- 依頼元の職員は、任意（依頼元は、依頼を送ったアカウント）
+--   アプリは引数を名前で渡し、p_requested_by を省略する。null を渡しても、同じ
+-- ------------------------------------------------------------
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-000000000002', 'role', 'authenticated')::text, true);
+set local role authenticated;
+select lives_ok($$select public.submit_new_resident(
+  p_family_name => 'Z', p_given_name => '職員なし', p_family_furigana => null, p_given_furigana => null,
+  p_birth_date => date '1940-04-01', p_floor => null, p_room => null,
+  p_start_date => pg_temp.jd(-10), p_start_time => time '07:00',
+  p_profile => (select j from pj where k = 'basic'), p_allergy => (select j from aj where k = 'none'))$$,
+  '依頼元の職員を省略して、利用者を登録（入所）できる');
+select is((select count(*) from public.requests where resident_id = (select id from public.residents where name = 'Z 職員なし')
+             and kind = 'admission' and requested_by_staff_id is null and created_by = '00000000-0000-0000-0000-000000000002'), 1::bigint,
+  '入所: 依頼元の職員は空で、送ったアカウントが残る');
+select lives_ok($$select public.submit_request(
+  p_kind => 'allergy_change', p_resident_id => (select id from public.residents where name = 'Z 職員なし'),
+  p_payload => jsonb_build_object('allergy', (select j from aj where k = 'present')))$$,
+  '依頼元の職員を省略して、アレルギーの変更を送れる');
+select is((select count(*) from public.resident_allergy_history where resident_id = (select id from public.residents where name = 'Z 職員なし')
+             and requested_by_staff_id is null), 2::bigint,
+  'アレルギーの履歴（入所・変更）も、依頼元の職員は空');
+select lives_ok($$select public.submit_request('cancellation', (select id from public.residents where name = 'Z 職員なし'),
+  null, pg_temp.jd(20), 'asa', pg_temp.jd(20), 'asa')$$,
+  '依頼元の職員に null を渡して、承認が要る依頼を送れる');
+select lives_ok($$select public.submit_request(
+  p_kind => 'discharge', p_resident_id => (select id from public.residents where name = 'Z 職員なし'),
+  p_end_date => pg_temp.jd(0), p_payload => jsonb_build_object('time', '18:00'))$$,
+  '依頼元の職員を省略して、退所できる');
+select is((select cancellation_fee_status::text from public.requests
+            where resident_id = (select id from public.residents where name = 'Z 職員なし') and kind = 'discharge'), 'checking',
+  '急な退所のキャンセル料の自動フラグは、依頼元の職員がなくても付く');
 reset role;
 
 select * from finish();
