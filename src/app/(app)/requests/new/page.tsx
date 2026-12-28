@@ -11,7 +11,6 @@ import { loadOpenCancellations } from "@/lib/requests/queries";
 import { hasMealsFrom } from "@/lib/requests/stay";
 import { loadSnackByResident } from "@/lib/snack/queries";
 import { pickSettingForDate } from "@/lib/snack/resolve";
-import { loadStaff } from "@/lib/staff/queries";
 import { loadDeadlineSettings } from "@/lib/settings/queries";
 import { termsFor } from "@/lib/terms/terms";
 import type { DietFieldDefaults } from "../../residents/diet-profile-fields";
@@ -24,11 +23,10 @@ export default async function NewRequestPage() {
   if (!hasPermission(auth.profile.role, "submitRequest")) redirect("/requests");
   const terms = termsFor(auth.profile.role);
 
-  const [masters, views, cancellations, staff, deadline, snackByResident] = await Promise.all([
+  const [masters, views, cancellations, deadline, snackByResident] = await Promise.all([
     loadMasters(),
     loadResidentViews(),
     loadOpenCancellations(),
-    loadStaff({ onlyActive: true }),
     loadDeadlineSettings(),
     loadSnackByResident(),
   ]);
@@ -108,7 +106,6 @@ export default async function NewRequestPage() {
           label: `${c.residentName}: ${c.startDate}（${MEAL_LABELS[c.startMeal]}）から`,
         }))}
         options={buildDietFieldOptions(masters)}
-        staff={staff.map((s) => ({ id: s.id, name: s.name }))}
         today={today}
         now={now.toISOString()}
         deadline={deadline}

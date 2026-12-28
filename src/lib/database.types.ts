@@ -855,17 +855,23 @@ isOneToOne: false
                   ]
                 },"staff": {
                   Row: {
-                    "created_at": string,"id": string,"is_active": boolean,"name": string,"sort_order": number,"updated_at": string
+                    "created_at": string,"id": string,"is_active": boolean,"name": string,"profile_id": string | null,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"name": string,"sort_order"?: number,"updated_at"?: string
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"name": string,"profile_id"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"sort_order"?: number,"updated_at"?: string
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"profile_id"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "staff_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"staple_portions": {
                   Row: {
@@ -1033,10 +1039,10 @@ isOneToOne: false
             }[]
                            },
 "submit_new_resident":
-{ Args: { "p_allergy": Json,"p_birth_date": string,"p_family_furigana": string,"p_family_name": string,"p_floor": number,"p_given_furigana": string,"p_given_name": string,"p_is_tasting"?: boolean,"p_memo"?: string,"p_profile": Json,"p_requested_by": string,"p_room": number,"p_start_date": string,"p_start_time": string }; Returns: string
+{ Args: { "p_allergy": Json,"p_birth_date": string,"p_family_furigana": string,"p_family_name": string,"p_floor": number,"p_given_furigana": string,"p_given_name": string,"p_is_tasting"?: boolean,"p_memo"?: string,"p_profile": Json,"p_requested_by"?: string,"p_room": number,"p_start_date": string,"p_start_time": string }; Returns: string
                            },
 "submit_request":
-{ Args: { "p_end_date"?: string,"p_end_meal"?: Database["public"]['Enums']["meal_slot"],"p_kind": Database["public"]['Enums']["request_kind"],"p_memo"?: string,"p_payload"?: Json,"p_requested_by": string,"p_resident_id": string,"p_start_date"?: string,"p_start_meal"?: Database["public"]['Enums']["meal_slot"] }; Returns: string
+{ Args: { "p_end_date"?: string,"p_end_meal"?: Database["public"]['Enums']["meal_slot"],"p_kind": Database["public"]['Enums']["request_kind"],"p_memo"?: string,"p_payload"?: Json,"p_requested_by"?: string,"p_resident_id": string,"p_start_date"?: string,"p_start_meal"?: Database["public"]['Enums']["meal_slot"] }; Returns: string
                            },
 "unread_notification_count":
 { Args: Record<PropertyKey, never>; Returns: number

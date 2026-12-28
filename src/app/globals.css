@@ -1135,7 +1135,7 @@ table.table {
   white-space: nowrap;
 }
 
-/* Styled inline inputs inside tables (/masters, /staff) */
+/* Styled inline inputs inside tables (/masters) */
 .table input[type="text"],
 .table input[type="number"],
 .table select,

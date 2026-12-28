@@ -10,8 +10,7 @@ function form(entries: Array<[string, string]>): FormData {
   return fd;
 }
 
-const STAFF = "7d0a5b9e-2f4c-4a63-9d1e-3b8c6f2a4e10";
-const common: Array<[string, string]> = [["resident_id", RESIDENT], ["requested_by", STAFF]];
+const common: Array<[string, string]> = [["resident_id", RESIDENT]];
 const profile: Array<[string, string]> = [
   ["staple_cooking_type_id", "ct1"],
   ["staple_portion_size_id", "ps1"],
@@ -27,12 +26,11 @@ describe("parseRequestForm: 共通", () => {
     expect(parseRequestForm(form([["kind", "cancellation"], ["resident_id", "not-a-uuid"]])).ok).toBe(false);
   });
 
-  it("伝言と、連絡元（誰から聞いたか）を、読み取る", () => {
+  it("伝言を読み取る", () => {
     const r = parseRequestForm(
       form([...common, ["kind", "discharge"], ["end_date", "2026-12-22"], ["end_time", "18:00"], ["memo", " 施設を移る "]]),
     );
     expect(r.ok && r.value.memo).toBe("施設を移る");
-    expect(r.ok && r.value.requested_by).toBe(STAFF);
   });
 });
 
@@ -249,13 +247,5 @@ describe("parseRequestForm: 基本食箋・アレルギー・入所", () => {
     expect(parseRequestForm(form(entries)).ok).toBe(false);
     expect(parseRequestForm(form([...entries, ["start_meal", "asa"]])).ok).toBe(false);
     expect(parseRequestForm(form([...entries, ["start_time", "12:00"]])).ok).toBe(true);
-  });
-
-  it("依頼元の職員は、必須（選ばない・UUID でない値は、エラー）", () => {
-    const withoutStaff: Array<[string, string]> = [["resident_id", RESIDENT]];
-    const base: Array<[string, string]> = [["kind", "cancellation"], ["start_date", "2026-12-03"], ["start_meal", "hiru"], ["end_date", "2026-12-04"], ["end_meal", "asa"]];
-    expect(parseRequestForm(form([...withoutStaff, ...base])).ok).toBe(false);
-    expect(parseRequestForm(form([...withoutStaff, ["requested_by", "看護師 A"], ...base])).ok).toBe(false);
-    expect(parseRequestForm(form([...common, ...base])).ok).toBe(true);
   });
 });

@@ -14,7 +14,6 @@ export interface RequestArgs {
   end_meal: MealSlot | null;
   payload: Record<string, unknown>;
   memo: string | null;
-  requested_by: string;
 }
 
 export type RequestParse = { ok: true; value: RequestArgs } | { ok: false; error: string };
@@ -91,7 +90,7 @@ function stayDateTime(fd: FormData, dateName: string, timeName: string, label: s
  *   snack_change     … 期間（period = permanent|limited）、開始日、終了日（期間限定のときだけ）、あり の曜日（snack_weekdays = 1〜7、複数。なしなら、なし）。食事は、持たない
  *   resume           … 終わらせる欠食（exception_id）、欠食の最後の日・食事
  *   discharge        … 退所の日・時刻（最後の食事は、時刻から決まる）
- * 共通: resident_id、memo（厨房への伝言）、requested_by（依頼元の職員。職員マスタから選ぶ。必須）
+ * 共通: resident_id、memo（厨房への伝言）。依頼元は、送ったログインアカウント（DB が記録するので、フォームからは受け取らない）
  */
 export function parseRequestForm(fd: FormData): RequestParse {
   const kindRaw = text(fd, "kind");
@@ -100,9 +99,6 @@ export function parseRequestForm(fd: FormData): RequestParse {
 
   const residentId = text(fd, "resident_id");
   if (!UUID_RE.test(residentId)) return { ok: false, error: "対象の利用者を選んでください。" };
-
-  const requestedBy = text(fd, "requested_by");
-  if (!UUID_RE.test(requestedBy)) return { ok: false, error: "誰からの依頼か、職員を選んでください。" };
 
   const base = {
     kind,
@@ -113,7 +109,6 @@ export function parseRequestForm(fd: FormData): RequestParse {
     end_meal: null as MealSlot | null,
     payload: {} as Record<string, unknown>,
     memo: text(fd, "memo") || null,
-    requested_by: requestedBy,
   };
 
   const ok = (patch: Partial<RequestArgs>): RequestParse => ({ ok: true, value: { ...base, ...patch } });

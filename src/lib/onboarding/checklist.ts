@@ -7,8 +7,6 @@
 export interface OnboardingInput {
   facilityName: string | null;
   kitchenName: string | null;
-  /** 有効な職員の人数 */
-  activeStaffCount: number;
   /** 有効なアカウントのロール */
   activeAccountRoles: readonly string[];
   /** 米を使う炊き方（有効なもの）の id */
@@ -22,7 +20,7 @@ export interface OnboardingInput {
 }
 
 export interface OnboardingItem {
-  key: "names" | "portions" | "staff" | "accounts" | "residents";
+  key: "names" | "portions" | "accounts" | "residents";
   title: string;
   detail: string;
   href: string;
@@ -64,13 +62,6 @@ export function buildOnboarding(input: OnboardingInput): OnboardingItem[] {
           : "すべての組み合わせが設定済みです。",
       href: "/masters#sec-staple",
       done: missing === 0 && input.riceCookingIds.length > 0 && input.portionIds.length > 0,
-    },
-    {
-      key: "staff",
-      title: "職員を登録する",
-      detail: "依頼を出した人（依頼元）として選べるようになります。",
-      href: "/staff",
-      done: input.activeStaffCount > 0,
     },
     {
       key: "accounts",

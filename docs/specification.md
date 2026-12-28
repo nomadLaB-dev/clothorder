@@ -65,7 +65,7 @@ flowchart LR
 | 役割 | 内部名 | 主な仕事 |
 |---|---|---|
 | システム管理者 | `owner` | アカウント、施設の設定、操作ログ。ほかの役割の操作もすべてできる |
-| 介護施設 | `facility` | 利用者の登録、依頼の入力、職員の管理 |
+| 介護施設 | `facility` | 利用者の登録、依頼の入力 |
 | 厨房 | `kitchen` | 依頼の承認・キャンセル料の記録、調理、食札の印刷、調理のマスタ |
 
 | 操作 | システム管理者 | 介護施設 | 厨房 |
@@ -79,7 +79,6 @@ flowchart LR
 | 食札の印刷 | ○ | – | ○ |
 | 調理のマスタ（炊き方・量・提供量・副食・汁物） | ○ | – | ○ |
 | 食具・制限・アレルゲンのマスタ | ○ | ○ | ○ |
-| 職員の管理 | ○ | ○ | – |
 | 余りの登録・使用・廃棄 | ○ | – | ○ |
 | 施設の設定 | ○ | – | – |
 | アカウントの管理 | ○ | – | – |
@@ -112,7 +111,6 @@ flowchart LR
 | `/cards` | 食札 | 厨房・管理者 | 刷り直しが必要な人の一覧、印刷と記録 |
 | `/residents` | 利用者 | 全員 | 一覧。登録は `/residents/new` |
 | `/residents/[id]` | 利用者の詳細 | 全員 | 基本食箋と履歴、アレルギー、おやつ、再入所、退所 |
-| `/staff` | 職員 | 全員（編集は施設・管理者） | 依頼元として選ぶ職員 |
 | `/masters` | マスタ | 全員（編集は役割による） | 選択肢と主食の提供量 |
 | `/accounts` | アカウント | 管理者 | 追加、ロール変更、無効化、パスワード再発行 |
 | `/settings` | 施設の設定 | 管理者 | 名前、1 合の重さ、締切、提供時刻、Slack |
@@ -180,7 +178,8 @@ stateDiagram-v2
 ```
 
 - 画面上に「否認する」ボタンはありません。施設からの変更依頼は原則承認して食箋・食札に反映し、締切超過などにより追加費用が発生する場合はキャンセル料として記録します（過去の履歴表示と互換性のため、DB には `rejected` 状態と `reject_request` 関数を残しています）。
-- すべての依頼に、依頼元の職員を指定します。厨房への伝言（1000 文字まで）を添えられます。
+- 依頼元は、依頼を送ったログインアカウントです。厨房への伝言（1000 文字まで）を添えられます。
+- 職員の一覧から依頼元を選んでいた時期の依頼は、選んだ職員に紐付けたアカウントの名前（紐付けがなければ職員名）も表示します。紐付け（`staff.profile_id`）は、管理者が SQL で設定します。
 - 依頼を作るときに、反映を試して取り消し、入力の誤りを先に検出します。
 - システム管理者も、承認の手順は省略できません。
 - 退所すると、最後の食事より後ろの承認待ちの依頼は、自動で取り下げます。
@@ -313,7 +312,6 @@ stateDiagram-v2
 | 食具 | はし、スプーン、フォーク |
 | 制限 | 魚禁、肉禁 |
 | アレルゲン | 特定原材料 9 品目と、特定原材料に準ずるもの 20 品目 |
-| 職員 | なし（登録して使う） |
 
 検食の行も、初期データに 1 件含まれます。
 
@@ -342,13 +340,13 @@ stateDiagram-v2
 - 最初の管理者は `/setup` で作ります。環境変数 `SETUP_TOKEN`（16 文字以上）の合言葉が必要で、登録後は使えなくなります。
 - 追加と再発行のパスワード（16 文字）は自動で作り、画面に 1 回だけ表示します。メールでのパスワード再設定はありません。
 - アカウントは削除せず、無効にします。自分自身の無効化とロール変更、最後のシステム管理者を外す操作はできません。
-- 現場の職員には、アカウントを作りません。依頼元は職員の一覧から選びます。
+- 依頼を送る職員には、一人ずつアカウントを作ります。
 
 ### 7.9 操作ログと提供記録
 
 **操作ログ**は、「誰が・いつ・何をしたか」を追記だけで記録します。
 
-- 対象: 依頼、利用者、職員、アカウント、マスタ、施設の設定、余り、ログインとログアウト
+- 対象: 依頼、利用者、アカウント、マスタ、施設の設定、余り、ログインとログアウト
 - 食箋や入所期間の変更は、元になった依頼の記録で追えます。
 - Slack の Webhook URL は記録しません（設定・解除した事実だけ）。
 - ログアウトは、ボタンを押したときだけ記録します。
@@ -369,7 +367,7 @@ erDiagram
   residents ||--o{ snack_exceptions : "期間限定のおやつ"
   residents ||--o{ resident_allergens : "アレルゲン"
   residents ||--o{ card_prints : "食札の記録"
-  requests }o--|| staff : "依頼元"
+  requests }o--o| staff : "依頼元（過去の記録）"
   meal_exceptions ||--o| diet_profiles : "期間限定の食箋"
   diet_profiles ||--o{ diet_profile_meals : "食事ごとの違い"
   diet_profiles ||--o{ diet_profile_skips : "提供しない食事"
@@ -385,7 +383,8 @@ erDiagram
 | アカウント | `profiles`（認証のユーザーと 1 対 1） |
 | マスタ | `cooking_types` `portion_sizes` `staple_portions` `side_forms` `soup_forms` `utensils` `restrictions` `allergens` |
 | 設定 | `app_settings` `deadline_rules` `meal_serve_times` `slack_settings` |
-| 利用者・職員 | `residents` `resident_allergens` `resident_allergy_history` `staff` |
+| 利用者 | `residents` `resident_allergens` `resident_allergy_history` |
+| 職員（過去の依頼元の記録。画面はありません） | `staff` |
 | 食事の計画 | `residency_periods` `meal_exceptions` `diet_profiles` `diet_profile_meals` `diet_profile_skips` `diet_profile_utensils` `diet_profile_restrictions` `snack_settings` `snack_exceptions` |
 | 依頼 | `requests` |
 | 食札・通知 | `card_prints` `notifications` `notification_reads` |

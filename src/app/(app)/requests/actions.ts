@@ -171,7 +171,6 @@ export async function submitRequestAction(_prev: RequestFormState, formData: For
   const { data: requestId, error } = await supabase.rpc("submit_request", {
     p_kind: a.kind,
     p_resident_id: a.resident_id,
-    p_requested_by: a.requested_by,
     p_start_date: a.start_date ?? undefined,
     p_start_meal: a.start_meal ?? undefined,
     p_end_date: a.end_date ?? undefined,

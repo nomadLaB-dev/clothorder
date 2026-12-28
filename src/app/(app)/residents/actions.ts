@@ -137,9 +137,6 @@ export async function createResidentAction(_prev: FormState, formData: FormData)
   const startTime = parseTimeOfDay(text(formData, "start_time"));
   if (!startTime) return { error: "入所の時刻（時:分）を入力してください。" };
 
-  const requestedBy = text(formData, "requested_by");
-  if (!UUID_RE.test(requestedBy)) return { error: "誰からの依頼か、職員を選んでください。" };
-
   const allergy = parseAllergyForm(formData);
   if (!allergy.ok) return { error: allergy.error };
   if (!allergy.value.allergen_ids.every((aid) => UUID_RE.test(aid))) {
@@ -170,7 +167,6 @@ export async function createResidentAction(_prev: FormState, formData: FormData)
     p_profile: { ...profile.value, snack: formData.get("snack") === "on" } as unknown as Json,
     p_allergy: allergy.value as unknown as Json,
     p_memo: memo,
-    p_requested_by: requestedBy,
     p_is_tasting: formData.get("is_tasting") === "on",
   });
   if (error) return { error: friendlyDbError(error) };
@@ -257,7 +253,6 @@ export async function dischargeResidentAction(_prev: FormState, formData: FormDa
   const { data: requestId, error } = await supabase.rpc("submit_request", {
     p_kind: "discharge",
     p_resident_id: id,
-    p_requested_by: a.requested_by,
     p_end_date: a.end_date ?? undefined,
     // 最後の食事は渡さない。payload の時刻（退所の時刻）から、DB が決める
     p_payload: a.payload as unknown as Json,

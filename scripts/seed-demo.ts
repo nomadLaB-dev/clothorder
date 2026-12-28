@@ -1,5 +1,5 @@
 /**
- * 開発用のデモデータ（利用者 20 名・入所期間・基本食箋・職員）を投入する（ローカルの Supabase 専用）。
+ * 開発用のデモデータ（利用者 20 名・入所期間・基本食箋）を投入する（ローカルの Supabase 専用）。
  *
  *   npm run seed:demo                        … 未登録のデモ利用者だけ追加（冪等）
  *   npm run seed:demo -- --reset             … 20 名のデモ利用者を削除して作り直す
@@ -89,12 +89,6 @@ const LONG_NOTES: Readonly<Record<string, string>> = {
 function cardNoteFor(spec: DemoResidentSpec): string | null {
   return (useLongNotes ? LONG_NOTES[spec.givenName] : undefined) ?? spec.cardNote;
 }
-
-const DEMO_STAFF: ReadonlyArray<{ name: string; sort_order: number }> = [
-  { name: "佐藤 花子", sort_order: 10 },
-  { name: "鈴木 一郎", sort_order: 20 },
-  { name: "高橋 美咲", sort_order: 30 },
-];
 
 /**
  * 20 名のデモ利用者（利用者 A 〜 利用者 T）
@@ -716,22 +710,6 @@ function mustGet(map: Map<string, string>, key: string, table: string): string {
   return id;
 }
 
-async function ensureStaff(): Promise<string> {
-  const { error: upsertErr } = await admin.from("staff").upsert(
-    DEMO_STAFF.map((s) => ({ name: s.name, sort_order: s.sort_order, is_active: true })),
-    { onConflict: "name" },
-  );
-  if (upsertErr) throw upsertErr;
-
-  const { data, error } = await admin
-    .from("staff")
-    .select("id, name")
-    .eq("name", DEMO_STAFF[0].name)
-    .single();
-  if (error) throw error;
-  return data.id;
-}
-
 async function main() {
   assertDistribution();
 
@@ -740,7 +718,6 @@ async function main() {
   console.log(`対象の施設: ${siteName}`);
 
   const masters = await ensureMasters();
-  const defaultStaffId = await ensureStaff();
 
   if (reset) {
     // （ローカル DB 専用ガード済み・固定デモ UUID のみが対象）。
@@ -804,7 +781,6 @@ async function main() {
 
     const { error: histErr } = await admin.from("resident_allergy_history").insert({
       resident_id: spec.id,
-      requested_by_staff_id: defaultStaffId,
       before: null,
       after: {
         status: spec.allergyStatus,
@@ -885,7 +861,7 @@ async function main() {
     );
   } else {
     console.log(
-      `デモ利用者 ${toInsert.length} 名を登録しました（入所・適用開始: ${START_DATE} 朝 / 職員 ${DEMO_STAFF.length} 名）。`,
+      `デモ利用者 ${toInsert.length} 名を登録しました（入所・適用開始: ${START_DATE} 朝）。`,
     );
   }
 

@@ -13,7 +13,6 @@ import type { DietFieldDefaults } from "../diet-profile-fields";
 import { AllergyChangeForm, DietChangeForm, ReadmissionForm, SnackChangeForm } from "./change-forms";
 import { MEAL_LABELS } from "@/lib/diet/labels";
 import { loadMasters, loadResidentViews, toLookup, type ResidencyStatus } from "@/lib/diet/queries";
-import { loadStaff } from "@/lib/staff/queries";
 import { loadSnackByResident } from "@/lib/snack/queries";
 import { describeSnackException, describeSnackSetting, pickSettingForDate, snackLabel, snackOn } from "@/lib/snack/resolve";
 import { parseTimeOfDay } from "@/lib/meals/serve-times";
@@ -52,16 +51,14 @@ export default async function ResidentDetailPage({
   const { sent, discharged } = await searchParams;
   if (!UUID_RE.test(id)) notFound();
 
-  const [masters, views, pendingRequests, staff, deadline, serveTimes, snackByResident] = await Promise.all([
+  const [masters, views, pendingRequests, deadline, serveTimes, snackByResident] = await Promise.all([
     loadMasters(),
     loadResidentViews({ id }),
     loadRequests({ residentId: id, status: "pending" }),
-    loadStaff({ onlyActive: true }),
     loadDeadlineSettings(),
     loadServeTimes(),
     loadSnackByResident([id]),
   ]);
-  const staffOptions = staff.map((s) => ({ id: s.id, name: s.name }));
   const view = views[0];
   if (!view) notFound();
 
@@ -351,7 +348,6 @@ export default async function ResidentDetailPage({
                     allergenIds: [...allergyRow.allergen_ids],
                     note: allergy.note ?? "",
                   }}
-                  staff={staffOptions}
                 />
               </details>
             ) : (
@@ -409,7 +405,6 @@ export default async function ResidentDetailPage({
             }}
             today={today}
             now={now.toISOString()}
-            staff={staffOptions}
             deadline={deadline}
             serveTimes={serveTimes}
           />
@@ -459,7 +454,6 @@ export default async function ResidentDetailPage({
               defaults={defaults}
               today={today}
               now={now.toISOString()}
-              staff={staffOptions}
               deadline={deadline}
             />
           </>
@@ -525,7 +519,6 @@ export default async function ResidentDetailPage({
                 currentMask={pickSettingForDate(snack.settings, today)?.weekday_mask ?? 0}
                 today={today}
                 now={now.toISOString()}
-                staff={staffOptions}
                 deadline={deadline}
               />
             </>
@@ -593,7 +586,6 @@ export default async function ResidentDetailPage({
             <DischargeForm
               residentId={resident.id}
               residentName={resident.name}
-              staff={staffOptions}
               today={today}
               serveTimes={serveTimes}
             />

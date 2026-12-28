@@ -25,6 +25,10 @@ select lives_ok($$update public.staff set is_active = false where name = '看護
 select is((select is_active from public.staff where name = '看護師 A'), false, '無効になっている');
 select throws_ok($$delete from public.staff where name = '看護師 A'$$, '42501', null, '職員は、削除できない');
 select is((select count(*) from public.staff), 2::bigint, '職員が、全員（先に登録済みの職員を含む）見える');
+select throws_ok($$update public.staff set profile_id = '00000000-0000-0000-0000-000000000002' where name = '看護師 A'$$, '42501', null,
+  '職員とアカウントの紐付けは、画面の利用者には変更できない');
+select throws_ok($$insert into public.staff (name, profile_id) values ('紐付け付き', '00000000-0000-0000-0000-000000000002')$$, '42501', null,
+  '職員の追加で、アカウントを紐付けることもできない');
 reset role;
 
 -- 厨房: 見えるが、変更できない

@@ -56,11 +56,6 @@ describe("hasPermission", () => {
     expect(hasPermission("kitchen", "manageAccounts")).toBe(false);
   });
 
-  it("職員マスタの登録・変更は、介護施設とシステム管理者。厨房は、閲覧のみ", () => {
-    expect(allowed("manageStaff")).toEqual(["owner", "facility"]);
-    expect(hasPermission("kitchen", "manageStaff")).toBe(false);
-  });
-
   it("食札の印刷は、厨房とシステム管理者（DB の record_card_prints と同じ）", () => {
     expect(allowed("manageCards")).toEqual(["owner", "kitchen"]);
     expect(hasPermission("facility", "manageCards")).toBe(false);
