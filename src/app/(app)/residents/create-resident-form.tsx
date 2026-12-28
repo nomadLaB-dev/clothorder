@@ -4,7 +4,6 @@ import { useActionState, useId, useState } from "react";
 import type { ServeTimes } from "@/lib/meals/serve-times";
 import { FLOOR_MAX, FLOOR_MIN, ROOM_MAX, ROOM_MIN } from "@/lib/diet/rooms";
 import { createResidentAction, type FormState } from "./actions";
-import { RequesterField, type StaffOption } from "../requester-field";
 import { StayTimeInput } from "../requests/stay-time-input";
 import { AllergyFields, type AllergenOption } from "./allergy-fields";
 import { DietProfileFields, type DietFieldOptions } from "./diet-profile-fields";
@@ -17,13 +16,11 @@ const initial: FormState = { error: null };
 export function CreateResidentForm({
   options,
   allergens,
-  staff,
   today,
   serveTimes,
 }: {
   options: DietFieldOptions;
   allergens: AllergenOption[];
-  staff: StaffOption[];
   today: string;
   serveTimes: ServeTimes;
 }) {
@@ -119,7 +116,6 @@ export function CreateResidentForm({
                 edge="start"
                 serveTimes={serveTimes}
               />
-              <RequesterField staff={staff} />
               <div className="field" style={{ marginBottom: 0 }}>
                 <label htmlFor={memoId}>
                   厨房への伝言 <span className="hint">（任意）</span>

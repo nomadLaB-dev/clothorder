@@ -4,7 +4,6 @@ import { buildOnboarding, countMissingPortions, isOnboardingComplete, type Onboa
 const base: OnboardingInput = {
   facilityName: "サンプル施設",
   kitchenName: "サンプル厨房",
-  activeStaffCount: 2,
   activeAccountRoles: ["owner", "facility", "kitchen"],
   riceCookingIds: ["c1", "c2"],
   portionIds: ["p1", "p2"],
@@ -48,8 +47,7 @@ describe("はじめの設定チェックリスト", () => {
     expect(find({ ...base, activeAccountRoles: ["owner"] }, "accounts").detail).toContain("介護施設");
   });
 
-  it("職員・利用者が 0 人なら、未完了", () => {
-    expect(find({ ...base, activeStaffCount: 0 }, "staff").done).toBe(false);
+  it("利用者が 0 人なら、未完了", () => {
     expect(find({ ...base, residentCount: 0 }, "residents").done).toBe(false);
   });
 });

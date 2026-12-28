@@ -10,12 +10,13 @@ import {
   type CancellationFeeStatus,
 } from "./cancellation-fee";
 import type { RequestBefore } from "./describe";
+import { resolveRequesterName } from "./requester";
 
 export interface RequestView {
   request: Row<"requests">;
   residentName: string;
   createdByName: string | null;
-  /** 依頼元の職員（職員マスタ）。古い依頼は null */
+  /** 依頼元の職員を指定した、過去の依頼だけに入る（紐付いたアカウント名。なければ職員名） */
   requestedByName: string | null;
   reviewedByName: string | null;
   cancellationFeeUpdatedByName: string | null;
@@ -30,7 +31,7 @@ async function attachRequestNames(supabase: Supabase, requests: Row<"requests">[
   const [residents, profiles, staff] = await Promise.all([
     supabase.from("residents").select("id, name").in("id", residentIds),
     supabase.from("profiles").select("id, display_name"),
-    supabase.from("staff").select("id, name"),
+    supabase.from("staff").select("id, name, profile_id"),
   ]);
   if (residents.error) throw new Error(`利用者を読み込めませんでした: ${residents.error.message}`);
   if (profiles.error) throw new Error(`職員を読み込めませんでした: ${profiles.error.message}`);
@@ -38,13 +39,13 @@ async function attachRequestNames(supabase: Supabase, requests: Row<"requests">[
 
   const residentName = new Map((residents.data ?? []).map((r) => [r.id, r.name]));
   const accountName = new Map((profiles.data ?? []).map((p) => [p.id, p.display_name]));
-  const staffName = new Map((staff.data ?? []).map((s) => [s.id, s.name]));
+  const staffById = new Map((staff.data ?? []).map((s) => [s.id, s]));
 
   return requests.map((request) => ({
     request,
     residentName: residentName.get(request.resident_id) ?? "（不明）",
     createdByName: request.created_by ? (accountName.get(request.created_by) ?? null) : null,
-    requestedByName: request.requested_by_staff_id ? (staffName.get(request.requested_by_staff_id) ?? null) : null,
+    requestedByName: resolveRequesterName(request.requested_by_staff_id, staffById, accountName),
     reviewedByName: request.reviewed_by ? (accountName.get(request.reviewed_by) ?? null) : null,
     cancellationFeeUpdatedByName: request.cancellation_fee_updated_by
       ? (accountName.get(request.cancellation_fee_updated_by) ?? null)

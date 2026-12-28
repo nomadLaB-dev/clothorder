@@ -17,7 +17,6 @@ import {
   type DietFieldDefaults,
   type DietFieldOptions,
 } from "../../residents/diet-profile-fields";
-import { RequesterField, type StaffOption } from "../../requester-field";
 import { toJstDateString } from "@/lib/dates/jst";
 import { DeadlineNotice } from "../deadline-notice";
 import { PeriodInput } from "../period-input";
@@ -49,7 +48,6 @@ export function RequestEntryForm({
   residentSnackMasks,
   cancellations,
   options,
-  staff,
   today,
   now,
   deadline,
@@ -60,7 +58,6 @@ export function RequestEntryForm({
   residentSnackMasks: Record<string, number>;
   cancellations: CancellationChoice[];
   options: DietFieldOptions;
-  staff: StaffOption[];
   today: string;
   /** サーバーが画面を作った時刻（ISO 8601）。締切の警告の基準 */
   now: string;
@@ -338,15 +335,11 @@ export function RequestEntryForm({
               <div>送信すると「承認待ち」になり、厨房が承認したタイミングで食数に反映されます。</div>
             </div>
 
-            <div>
-              <RequesterField staff={staff} />
-
-              <div className="field" style={{ marginBottom: 0 }}>
-                <label htmlFor={memoId}>
-                  厨房への伝言 <span className="hint">（任意）</span>
-                </label>
-                <input id={memoId} name="memo" type="text" placeholder="例: 入院のため" />
-              </div>
+            <div className="field" style={{ marginBottom: 0 }}>
+              <label htmlFor={memoId}>
+                厨房への伝言 <span className="hint">（任意）</span>
+              </label>
+              <input id={memoId} name="memo" type="text" placeholder="例: 入院のため" />
             </div>
 
             <button className="button" type="submit" disabled={pending || isPast || snackEndBeforeStart} style={{ width: "100%" }}>

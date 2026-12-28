@@ -26,8 +26,6 @@ export const PERMISSIONS = {
   manageSettings: ["owner"],
   /** アカウント（介護施設・厨房・システム管理者のログイン）を、追加・変更する。システム管理者だけ */
   manageAccounts: ["owner"],
-  /** 職員マスタ（依頼元の職員）を登録・変更する。厨房は閲覧のみ */
-  manageStaff: ["facility", "owner"],
   /** 食札を印刷する・印刷したと記録する（介護施設は使わない） */
   manageCards: ["kitchen", "owner"],
   /** キャンセル料の月次見直し一覧・CSV・利用者別明細 PDF を閲覧する */

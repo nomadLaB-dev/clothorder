@@ -9,7 +9,6 @@ import { submitRequestAction, type RequestFormState } from "../../requests/actio
 import { useTerms } from "../../terms-context";
 import { DeadlineNotice } from "../../requests/deadline-notice";
 import { StayTimeInput } from "../../requests/stay-time-input";
-import { RequesterField, type StaffOption } from "../../requester-field";
 import { AllergyFields, type AllergenOption } from "../allergy-fields";
 import { DietProfileFields, type DietFieldDefaults, type DietFieldOptions } from "../diet-profile-fields";
 import { SnackAdmissionField } from "../snack-admission-field";
@@ -36,17 +35,14 @@ function Result({ state }: { state: RequestFormState }) {
   );
 }
 
-function MemoFields({ staff }: { staff: StaffOption[] }) {
+function MemoField() {
   const memoId = useId();
   return (
-    <div className="form-grid">
-      <div className="field">
-        <label htmlFor={memoId}>
-          厨房への伝言 <span className="hint">（任意）</span>
-        </label>
-        <input id={memoId} name="memo" type="text" />
-      </div>
-      <RequesterField staff={staff} />
+    <div className="field">
+      <label htmlFor={memoId}>
+        厨房への伝言 <span className="hint">（任意）</span>
+      </label>
+      <input id={memoId} name="memo" type="text" />
     </div>
   );
 }
@@ -61,7 +57,6 @@ export function DietChangeForm({
   defaults,
   today,
   now,
-  staff,
   deadline,
 }: {
   residentId: string;
@@ -70,7 +65,6 @@ export function DietChangeForm({
   today: string;
   /** サーバーが画面を作った時刻（ISO 8601）。締切の警告の基準 */
   now: string;
-  staff: StaffOption[];
   /** 施設の、締切の設定 */
   deadline: DeadlineSettings;
 }) {
@@ -117,7 +111,7 @@ export function DietChangeForm({
 
       <DietProfileFields options={options} defaults={defaults} />
       <DeadlineNotice targetDate={startDate} settings={deadline} now={now} rejectPast />
-      <MemoFields staff={staff} />
+      <MemoField />
 
       <button className="button" type="submit" disabled={pending || isPast}>
         {pending ? "送信中…" : `厨房に${terms.request}を送る`}
@@ -133,12 +127,10 @@ export function AllergyChangeForm({
   residentId,
   allergens,
   defaults,
-  staff,
 }: {
   residentId: string;
   allergens: AllergenOption[];
   defaults: { status?: AllergyStatus; allergenIds?: string[]; note?: string };
-  staff: StaffOption[];
 }) {
   const [state, formAction, pending] = useActionState(submitRequestAction, initial);
 
@@ -148,7 +140,7 @@ export function AllergyChangeForm({
       <input type="hidden" name="resident_id" value={residentId} />
       <Result state={state} />
       <AllergyFields allergens={allergens} defaults={defaults} />
-      <MemoFields staff={staff} />
+      <MemoField />
       <button className="button" type="submit" disabled={pending}>
         {pending ? "送信中…" : "アレルギーの変更を反映する"}
       </button>
@@ -169,7 +161,6 @@ export function ReadmissionForm({
   snackDefault = false,
   today,
   now,
-  staff,
   deadline,
   serveTimes,
 }: {
@@ -184,7 +175,6 @@ export function ReadmissionForm({
   today: string;
   /** サーバーが画面を作った時刻（ISO 8601）。締切の警告の基準 */
   now: string;
-  staff: StaffOption[];
   /** 施設の、締切の設定 */
   deadline: DeadlineSettings;
 }) {
@@ -216,7 +206,7 @@ export function ReadmissionForm({
       <DietProfileFields options={options} defaults={dietDefaults} />
       <SnackAdmissionField defaultChecked={snackDefault} />
       <DeadlineNotice targetDate={startDate} settings={deadline} now={now} />
-      <MemoFields staff={staff} />
+      <MemoField />
 
       <button className="button" type="submit" disabled={pending}>
         {pending ? "送信中…" : "再入所を反映する"}
@@ -234,7 +224,6 @@ export function SnackChangeForm({
   currentMask,
   today,
   now,
-  staff,
   deadline,
 }: {
   residentId: string;
@@ -243,7 +232,6 @@ export function SnackChangeForm({
   today: string;
   /** サーバーが画面を作った時刻（ISO 8601）。締切の警告の基準 */
   now: string;
-  staff: StaffOption[];
   /** 施設の、締切の設定 */
   deadline: DeadlineSettings;
 }) {
@@ -273,7 +261,7 @@ export function SnackChangeForm({
         defaultMask={currentMask}
       />
       <DeadlineNotice targetDate={startDate} settings={deadline} now={now} rejectPast />
-      <MemoFields staff={staff} />
+      <MemoField />
 
       <button className="button" type="submit" disabled={pending || isPast || endBeforeStart}>
         {pending ? "送信中…" : `厨房に${terms.request}を送る`}

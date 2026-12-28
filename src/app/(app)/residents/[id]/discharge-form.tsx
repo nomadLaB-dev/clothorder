@@ -4,7 +4,6 @@ import { useActionState, useId, useState } from "react";
 import { namesMatch } from "@/lib/residents/confirm";
 import type { ServeTimes } from "@/lib/meals/serve-times";
 import { StayTimeInput } from "../../requests/stay-time-input";
-import { RequesterField, type StaffOption } from "../../requester-field";
 import { dischargeResidentAction, type FormState } from "../actions";
 import { useTerms } from "../../terms-context";
 
@@ -17,13 +16,11 @@ const initial: FormState = { error: null };
 export function DischargeForm({
   residentId,
   residentName,
-  staff,
   today,
   serveTimes,
 }: {
   residentId: string;
   residentName: string;
-  staff: StaffOption[];
   today: string;
   serveTimes: ServeTimes;
 }) {
@@ -64,14 +61,11 @@ export function DischargeForm({
         hint={`退所の時刻より前に提供する食事まで、提供します。これより後ろの、承認待ちの${terms.request}は、自動で取り下げられます。`}
       />
 
-      <div className="form-grid">
-        <div className="field">
-          <label htmlFor={memoId}>
-            厨房への伝言 <span className="hint">（任意。例: 施設を移る・死去）</span>
-          </label>
-          <input id={memoId} name="memo" type="text" autoComplete="off" />
-        </div>
-        <RequesterField staff={staff} />
+      <div className="field">
+        <label htmlFor={memoId}>
+          厨房への伝言 <span className="hint">（任意。例: 施設を移る・死去）</span>
+        </label>
+        <input id={memoId} name="memo" type="text" autoComplete="off" />
       </div>
 
       <div className="field">

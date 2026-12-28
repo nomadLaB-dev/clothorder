@@ -3,7 +3,7 @@
  * 権限の本体は DB 側（RLS・RPC）。ここは、画面の表示や案内に使う。
  *
  *   owner    … システム管理者（アカウント・施設の設定・マスタなど）
- *   facility … 介護施設側（利用者の登録、依頼の代理入力）
+ *   facility … 介護施設側（利用者の登録、依頼の入力）
  *   kitchen  … 厨房側（承認、調理、食札の印刷、調理のマスタ）
  */
 export const ROLES = ["owner", "facility", "kitchen"] as const;
