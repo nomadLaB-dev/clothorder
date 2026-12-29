@@ -12,6 +12,7 @@ import { loadRequests } from "@/lib/requests/queries";
 import type { DietFieldDefaults } from "../diet-profile-fields";
 import { AllergyChangeForm, DietChangeForm, ReadmissionForm, SnackChangeForm } from "./change-forms";
 import { MEAL_LABELS } from "@/lib/diet/labels";
+import { isSameStart } from "@/lib/diet/profile";
 import { loadMasters, loadResidentViews, toLookup, type ResidencyStatus } from "@/lib/diet/queries";
 import { loadSnackByResident } from "@/lib/snack/queries";
 import { describeSnackException, describeSnackSetting, pickSettingForDate, snackLabel, snackOn } from "@/lib/snack/resolve";
@@ -548,6 +549,8 @@ export default async function ResidentDetailPage({
               <tbody>
                 {versions.map((v, idx) => {
                   const d = describeProfile(v, lookup);
+                  // 同じ開始の、より新しい版がある（新しい順に並んでいるので、ひとつ上を見る）
+                  const corrected = idx > 0 && isSameStart(versions[idx - 1], v);
                   return (
                     <tr key={v.id}>
                       <td className="col-nowrap num">
@@ -555,6 +558,11 @@ export default async function ResidentDetailPage({
                         {idx === 0 ? (
                           <span className="badge ok" style={{ marginLeft: "0.4rem" }}>
                             最新
+                          </span>
+                        ) : null}
+                        {corrected ? (
+                          <span className="badge off" style={{ marginLeft: "0.4rem" }}>
+                            訂正前
                           </span>
                         ) : null}
                       </td>

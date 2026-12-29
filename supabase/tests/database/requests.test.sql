@@ -210,6 +210,7 @@ select throws_ok($$select public.submit_request('cancellation', (select id from 
 
 
 -- 入力の誤りは、依頼を送る時点で分かる（試しに反映して、取り消す）。何も作られない。
+select set_config('test.requests_before', (select count(*) from public.requests)::text, true);
 select throws_ok($$select public.submit_new_resident('エラー1', 'テスト', null, null, date '1940-04-01', null, null, date '2099-06-10', time '07:00',
   (select j from pj where k='no_cooking'), (select j from aj where k='none'),
   '00000000-0000-0000-0000-0000000005a1'::uuid, null)$$, '23502', null, '炊き方がない食箋は、送れない');
@@ -238,7 +239,7 @@ select throws_ok($$select public.submit_new_resident('古い', 'テスト', null
   (select j from pj where k='basic'), (select j from aj where k='none'),
   '00000000-0000-0000-0000-0000000005a1'::uuid, null)$$, '23514', null, '1900 年より前の生年月日は、送れない');
 select is((select count(*) from public.residents where name like 'エラー%'), 0::bigint, '失敗した依頼では、利用者も作られない（ロールバック）');
-select is((select count(*) from public.requests where resident_id is null or created_at > now()), 0::bigint, '失敗した依頼は、残らない');
+select is((select count(*) from public.requests), current_setting('test.requests_before')::bigint, '失敗した依頼は、残らない');
 
 
 -- 依頼の直接の書き込みは、誰にもできない
