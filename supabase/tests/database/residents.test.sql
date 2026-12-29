@@ -293,10 +293,14 @@ select is((select dp.staple_portion_size_id from public.diet_profiles dp join pu
            where r.name = 'pgTAP 試験 太郎' and dp.valid_from = date '2026-12-01'),
   (select id from public.portion_sizes where name = '普通'),
   '過去の版は、元のまま');
-select throws_ok($$select private.insert_diet_profile(
+select lives_ok($$select private.insert_diet_profile(
   (select id from public.residents where name = 'pgTAP 試験 太郎'),
-  date '2026-12-10', 'asa', (select j from pj where k='soft_large'))$$, '23505', null,
-  '同じ開始日時の版を、重ねて作れない');
+  date '2026-12-10', 'asa', (select j from pj where k='basic'))$$,
+  '同じ開始日時の版を、重ねて作れる（訂正）');
+select is((select mp.staple_cooking_type_id from public.meal_plan(date '2026-12-10', date '2026-12-10') mp
+           join public.residents r on r.id = mp.resident_id where r.name = 'pgTAP 試験 太郎' and mp.meal = 'asa'),
+  (select (j ->> 'staple_cooking_type_id')::uuid from pj where k = 'basic'),
+  '食箋の計算は、同じ開始の版のうち、後から作った版を使う');
 select lives_ok($$select private.insert_diet_profile(
   (select id from public.residents where name = 'pgTAP 試験 太郎'),
   date '2026-12-10', 'hiru', (select j from pj where k='basic'))$$, '同じ日でも、食事が違えば別の版にできる');
