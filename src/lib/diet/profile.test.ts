@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { pickProfileForDate, sortVersionsNewestFirst } from "./profile";
 
-const v = (valid_from: string, valid_from_meal: "asa" | "hiru" | "yoru" = "asa", id = valid_from) => ({
+const v = (
+  valid_from: string,
+  valid_from_meal: "asa" | "hiru" | "yoru" = "asa",
+  id = valid_from,
+  created_at = "2026-11-01T00:00:00+00:00",
+) => ({
   id,
   valid_from,
   valid_from_meal,
+  created_at,
 });
 
 describe("pickProfileForDate", () => {
@@ -18,6 +24,16 @@ describe("pickProfileForDate", () => {
 
   it("どの版も始まっていなければ、一番古い版を選ぶ", () => {
     expect(pickProfileForDate(versions, "2026-11-01")?.id).toBe("2026-12-01");
+  });
+
+  it("同じ開始の版があれば、後から作った版を選ぶ（始まる前でも）", () => {
+    const corrected = [
+      v("2026-12-01", "asa", "wrong", "2026-11-01T00:00:00+00:00"),
+      v("2026-12-01", "asa", "fixed", "2026-11-02T00:00:00+00:00"),
+      v("2026-12-10", "asa", "later"),
+    ];
+    expect(pickProfileForDate(corrected, "2026-12-05")?.id).toBe("fixed");
+    expect(pickProfileForDate(corrected, "2026-11-20")?.id).toBe("fixed");
   });
 
   it("版がなければ null", () => {
@@ -38,6 +54,15 @@ describe("sortVersionsNewestFirst", () => {
       v("2026-12-10", "hiru", "h"),
     ]);
     expect(sorted.map((x) => x.id)).toEqual(["y", "h", "a"]);
+  });
+
+  it("同じ開始は、作った時刻の新しい順（秒より細かい違いも見る）", () => {
+    const sorted = sortVersionsNewestFirst([
+      v("2026-12-10", "asa", "first", "2026-12-01T00:00:00+00:00"),
+      v("2026-12-10", "asa", "third", "2026-12-01T00:00:00.12+00:00"),
+      v("2026-12-10", "asa", "second", "2026-12-01T00:00:00.1+00:00"),
+    ]);
+    expect(sorted.map((x) => x.id)).toEqual(["third", "second", "first"]);
   });
 
   it("元の配列を変更しない", () => {
