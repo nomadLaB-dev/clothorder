@@ -594,6 +594,8 @@ export default async function ResidentDetailPage({
               residentId={resident.id}
               residentName={resident.name}
               today={today}
+              now={now.toISOString()}
+              deadline={deadline}
               serveTimes={serveTimes}
             />
           </details>

@@ -1,8 +1,10 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
+import type { DeadlineSettings } from "@/lib/dates/deadline";
 import { namesMatch } from "@/lib/residents/confirm";
 import type { ServeTimes } from "@/lib/meals/serve-times";
+import { DeadlineNotice } from "../../requests/deadline-notice";
 import { StayTimeInput } from "../../requests/stay-time-input";
 import { dischargeResidentAction, type FormState } from "../actions";
 import { useTerms } from "../../terms-context";
@@ -17,11 +19,17 @@ export function DischargeForm({
   residentId,
   residentName,
   today,
+  now,
+  deadline,
   serveTimes,
 }: {
   residentId: string;
   residentName: string;
   today: string;
+  /** サーバーが画面を作った時刻（ISO 8601）。締切の警告の基準 */
+  now: string;
+  /** 施設の、締切の設定 */
+  deadline: DeadlineSettings;
   serveTimes: ServeTimes;
 }) {
   const uid = useId();
@@ -60,6 +68,12 @@ export function DischargeForm({
         serveTimes={serveTimes}
         hint={`退所の時刻より前に提供する食事まで、提供します。これより後ろの、承認待ちの${terms.request}は、自動で取り下げられます。`}
       />
+
+      <DeadlineNotice targetDate={endDate} settings={deadline} now={now} />
+
+      <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
+        締切を過ぎている場合、食数は止まってもキャンセル料が発生することがあります（厨房が確認して記録・通知します）。
+      </p>
 
       <div className="field">
         <label htmlFor={memoId}>
