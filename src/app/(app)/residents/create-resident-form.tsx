@@ -128,7 +128,7 @@ export function CreateResidentForm({
               登録すると、<strong>承認なしで、すぐ入所として反映</strong>され、食数に入ります。厨房には通知されます。
             </p>
 
-            <button className="button" type="submit" disabled={pending} style={{ width: "100%" }}>
+            <button className="button mobile-full-btn" type="submit" disabled={pending} style={{ width: "100%" }}>
               {pending ? "送信中…" : "登録して、入所を反映する"}
             </button>
           </div>

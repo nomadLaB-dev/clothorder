@@ -10,12 +10,12 @@ import { buildAllergenOptions, buildDietFieldOptions } from "@/lib/diet/options"
 import { REQUEST_KIND_LABELS, describeRequestPeriod } from "@/lib/requests/kinds";
 import { loadRequests } from "@/lib/requests/queries";
 import type { DietFieldDefaults } from "../diet-profile-fields";
-import { AllergyChangeForm, DietChangeForm, ReadmissionForm, SnackChangeForm } from "./change-forms";
+import { AllergyChangeForm, ReadmissionForm } from "./change-forms";
 import { MEAL_LABELS } from "@/lib/diet/labels";
 import { isSameStart } from "@/lib/diet/profile";
 import { loadMasters, loadResidentViews, toLookup, type ResidencyStatus } from "@/lib/diet/queries";
 import { loadSnackByResident } from "@/lib/snack/queries";
-import { describeSnackException, describeSnackSetting, pickSettingForDate, snackLabel, snackOn } from "@/lib/snack/resolve";
+import { describeSnackException, describeSnackSetting, snackLabel, snackOn } from "@/lib/snack/resolve";
 import { parseTimeOfDay } from "@/lib/meals/serve-times";
 import { hasMealsFrom } from "@/lib/requests/stay";
 import { loadDeadlineSettings, loadServeTimes } from "@/lib/settings/queries";
@@ -108,20 +108,17 @@ export default async function ResidentDetailPage({
 
   const statusBadgeClass =
     status === "resident" ? "badge ok" : status === "pending" || status === "upcoming" ? "badge warn" : "badge off";
+  const versionItems = versions.map((v, idx) => ({
+    v,
+    d: describeProfile(v, lookup),
+    isLatest: idx === 0,
+    // 同じ開始の、より新しい版がある（新しい順に並んでいるので、ひとつ上を見る）
+    corrected: idx > 0 && isSameStart(versions[idx - 1], v),
+  }));
 
   return (
     <div className="stack">
-      <header
-        className="card"
-        style={{
-          position: "sticky",
-          top: "0.75rem",
-          zIndex: 15,
-          display: "grid",
-          gap: "0.7rem",
-          padding: "1.05rem 1.35rem",
-        }}
-      >
+      <header className="card resident-sticky-head">
         <div
           style={{
             display: "flex",
@@ -158,9 +155,9 @@ export default async function ResidentDetailPage({
           </div>
 
           <div className="page-actions">
-            {canRequest ? (
-              <Link className="button secondary small" href="/requests/new">
-                欠食・一時変更の{terms.request}
+            {canRequest && canChangeMeals ? (
+              <Link className="button secondary small" href={`/requests/new?residentId=${resident.id}`}>
+                食事・おやつの{terms.request}
               </Link>
             ) : null}
             <Link className="button secondary small" href="/residents">
@@ -192,15 +189,10 @@ export default async function ResidentDetailPage({
           ) : null}
         </div>
 
-        <nav
-          className="section-nav"
-          aria-label="ページ内セクション移動"
-          style={{ position: "static", padding: "0.35rem 0 0", background: "transparent", border: 0, borderTop: "1px solid var(--border)", borderRadius: 0, boxShadow: "none" }}
-        >
+        <nav className="section-nav" aria-label="ページ内セクション移動">
           <a href="#overview">食箋・アレルギー</a>
           {canRequest && !isCurrentlyAdmitted ? <a href="#readmission">再入所の手続き</a> : null}
           <a href="#basic-info">基本情報</a>
-          <a href="#diet-change">基本食箋の変更</a>
           {admitted ? <a href="#snack">おやつ</a> : null}
           {versions.length > 1 ? <a href="#history">基本食箋の履歴</a> : null}
           {canRequest && isCurrentlyAdmitted ? <a href="#discharge">退所・死去の手続き</a> : null}
@@ -237,7 +229,7 @@ export default async function ResidentDetailPage({
         </section>
       ) : null}
 
-      <div id="overview" className="two-col-grid" style={{ scrollMarginTop: "11.5rem" }}>
+      <div id="overview" className="two-col-grid resident-section">
         <section className="card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.65rem" }}>
             <h2 style={{ margin: 0 }}>現在の基本食箋</h2>
@@ -306,6 +298,17 @@ export default async function ResidentDetailPage({
               基本食箋が、まだ登録されていません。
             </p>
           )}
+
+          {canRequest && defaults && canChangeMeals ? (
+            <div style={{ marginTop: "0.9rem" }}>
+              <Link
+                className="button secondary small mobile-full-btn"
+                href={`/requests/new?residentId=${resident.id}&category=diet`}
+              >
+                食箋の変更を{terms.request}する →
+              </Link>
+            </div>
+          ) : null}
         </section>
 
         <div className="stack">
@@ -386,8 +389,8 @@ export default async function ResidentDetailPage({
       {canRequest && !isCurrentlyAdmitted ? (
         <section
           id="readmission"
-          className="card"
-          style={{ scrollMarginTop: "11.5rem", borderColor: "var(--primary-border)" }}
+          className="card resident-section"
+          style={{ borderColor: "var(--primary-border)" }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", marginBottom: "0.5rem" }}>
             <h2 style={{ margin: 0 }}>再入所の手続き</h2>
@@ -412,7 +415,7 @@ export default async function ResidentDetailPage({
         </section>
       ) : null}
 
-      <section id="basic-info" className="card" style={{ scrollMarginTop: "11.5rem" }}>
+      <section id="basic-info" className="card resident-section">
         <h2>基本情報</h2>
         {canEdit ? (
           <EditInfoForm resident={resident} today={today} />
@@ -442,35 +445,8 @@ export default async function ResidentDetailPage({
         )}
       </section>
 
-      <section id="diet-change" className="card" style={{ scrollMarginTop: "11.5rem" }}>
-        <h2>基本食箋の変更</h2>
-        {canRequest && defaults && canChangeMeals ? (
-          <>
-            <p className="muted" style={{ marginTop: 0 }}>
-              保存すると、その人のデータが直接変わるのではなく、<strong>厨房への{terms.changeRequest}</strong>になります。厨房が承認すると、指定した食事から、新しい基本食箋が使われます。
-            </p>
-            <DietChangeForm
-              residentId={resident.id}
-              options={buildDietFieldOptions(masters)}
-              defaults={defaults}
-              today={today}
-              now={now.toISOString()}
-              deadline={deadline}
-            />
-          </>
-        ) : (
-          <p className="muted" style={{ margin: 0 }}>
-            {defaults && !canChangeMeals
-              ? "退所済みのため、基本食箋は変更できません。再入所の手続きをしてください。"
-              : defaults
-                ? `基本食箋の変更は、介護施設が${terms.request}し、厨房が承認すると、反映されます。`
-                : "基本食箋は、入所のときに登録されます。"}
-          </p>
-        )}
-      </section>
-
       {admitted ? (
-        <section id="snack" className="card" style={{ scrollMarginTop: "11.5rem" }}>
+        <section id="snack" className="card resident-section">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.65rem" }}>
             <h2 style={{ margin: 0 }}>おやつ</h2>
             <span className={snackToday ? "badge ok" : "badge off"}>今日: {snackLabel(snackToday)}</span>
@@ -511,20 +487,16 @@ export default async function ResidentDetailPage({
           </dl>
 
           {canRequest && canChangeMeals ? (
-            <>
-              <p className="muted">
-                保存すると、その人のデータが直接変わるのではなく、<strong>厨房への{terms.changeRequest}</strong>になります。厨房が承認すると、指定した日から反映されます。
-              </p>
-              <SnackChangeForm
-                residentId={resident.id}
-                currentMask={pickSettingForDate(snack.settings, today)?.weekday_mask ?? 0}
-                today={today}
-                now={now.toISOString()}
-                deadline={deadline}
-              />
-            </>
+            <div style={{ marginTop: "0.9rem" }}>
+              <Link
+                className="button secondary small mobile-full-btn"
+                href={`/requests/new?residentId=${resident.id}&category=snack`}
+              >
+                おやつの変更を{terms.request}する →
+              </Link>
+            </div>
           ) : (
-            <p className="muted" style={{ margin: 0 }}>
+            <p className="muted" style={{ margin: "0.75rem 0 0" }}>
               {!canChangeMeals
                 ? "退所済みのため、おやつは変更できません。再入所の手続きをしてください。"
                 : `おやつの変更は、介護施設が${terms.request}し、厨房が承認すると、反映されます。`}
@@ -534,9 +506,9 @@ export default async function ResidentDetailPage({
       ) : null}
 
       {versions.length > 1 ? (
-        <section id="history" className="card" style={{ scrollMarginTop: "11.5rem" }}>
+        <section id="history" className="card resident-section">
           <h2>基本食箋の履歴</h2>
-          <div className="table-wrap sticky-head">
+          <div className="table-wrap sticky-head desktop-only">
             <table className="table">
               <thead>
                 <tr>
@@ -547,37 +519,64 @@ export default async function ResidentDetailPage({
                 </tr>
               </thead>
               <tbody>
-                {versions.map((v, idx) => {
-                  const d = describeProfile(v, lookup);
-                  // 同じ開始の、より新しい版がある（新しい順に並んでいるので、ひとつ上を見る）
-                  const corrected = idx > 0 && isSameStart(versions[idx - 1], v);
-                  return (
-                    <tr key={v.id}>
-                      <td className="col-nowrap num">
-                        {slotText(v.valid_from, v.valid_from_meal)}
-                        {idx === 0 ? (
-                          <span className="badge ok" style={{ marginLeft: "0.4rem" }}>
-                            最新
-                          </span>
-                        ) : null}
-                        {corrected ? (
-                          <span className="badge off" style={{ marginLeft: "0.4rem" }}>
-                            訂正前
-                          </span>
-                        ) : null}
-                      </td>
-                      <td className="col-nowrap">
-                        <span className="swatch" style={{ background: d.stapleColor }}>
-                          {d.staple}
+                {versionItems.map(({ v, d, isLatest, corrected }) => (
+                  <tr key={v.id}>
+                    <td className="col-nowrap num">
+                      {slotText(v.valid_from, v.valid_from_meal)}
+                      {isLatest ? (
+                        <span className="badge ok" style={{ marginLeft: "0.4rem" }}>
+                          最新
                         </span>
-                      </td>
-                      <td className="col-nowrap">{d.side}</td>
-                      <td className="col-nowrap">{d.soup}</td>
-                    </tr>
-                  );
-                })}
+                      ) : null}
+                      {corrected ? (
+                        <span className="badge off" style={{ marginLeft: "0.4rem" }}>
+                          訂正前
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="col-nowrap">
+                      <span className="swatch" style={{ background: d.stapleColor }}>
+                        {d.staple}
+                      </span>
+                    </td>
+                    <td className="col-nowrap">{d.side}</td>
+                    <td className="col-nowrap">{d.soup}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
+          </div>
+
+          <div className="mobile-card-list mobile-only">
+            {versionItems.map(({ v, d, isLatest, corrected }) => (
+              <article key={v.id} className={corrected ? "mobile-card is-inactive" : "mobile-card"}>
+                <div className="mobile-card-head">
+                  <div className="mobile-card-title num">{slotText(v.valid_from, v.valid_from_meal)}</div>
+                  <div className="tags">
+                    {isLatest ? <span className="badge ok">最新</span> : null}
+                    {corrected ? <span className="badge off">訂正前</span> : null}
+                  </div>
+                </div>
+                <div className="mobile-card-grid">
+                  <div className="mobile-card-kv">
+                    <span className="muted">主食</span>
+                    <span>
+                      <span className="swatch" style={{ background: d.stapleColor }}>
+                        {d.staple}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="mobile-card-kv">
+                    <span className="muted">副食</span>
+                    <span>{d.side}</span>
+                  </div>
+                  <div className="mobile-card-kv">
+                    <span className="muted">汁物</span>
+                    <span>{d.soup}</span>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
       ) : null}
@@ -585,8 +584,8 @@ export default async function ResidentDetailPage({
       {canRequest && isCurrentlyAdmitted ? (
         <section
           id="discharge"
-          className="card"
-          style={{ scrollMarginTop: "11.5rem", borderColor: "var(--danger-border)" }}
+          className="card resident-section"
+          style={{ borderColor: "var(--danger-border)" }}
         >
           <h2 style={{ color: "var(--danger)" }}>退所・死去の手続き</h2>
           <details className="fold" style={{ marginBottom: 0 }}>

@@ -118,14 +118,14 @@ export default async function CancellationFeesPage({
         </div>
         <div className="page-actions">
           <a
-            className="button secondary small"
+            className="button secondary small mobile-full-btn"
             href={`/requests/cancellation-fees/csv?month=${month}&status=${statusFilter}`}
           >
             CSV をダウンロード
           </a>
           {totalIncurredCount > 0 ? (
             <a
-              className="button small"
+              className="button small mobile-full-btn"
               href={`/requests/cancellation-fees/pdf?month=${month}`}
               target="_blank"
               rel="noopener"
@@ -134,7 +134,7 @@ export default async function CancellationFeesPage({
             </a>
           ) : (
             <button
-              className="button small"
+              className="button small mobile-full-btn"
               type="button"
               disabled
               title="この月にキャンセル料ありの明細がないため発行できません"
@@ -210,7 +210,7 @@ export default async function CancellationFeesPage({
               <option value="all">すべて</option>
             </select>
           </div>
-          <button className="button small" type="submit">
+          <button className="button small mobile-full-btn" type="submit">
             表示
           </button>
         </form>
@@ -268,68 +268,127 @@ export default async function CancellationFeesPage({
             {monthLabel}に「キャンセル料あり」として記録された明細はありません。
           </p>
         ) : (
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th scope="col">利用者名</th>
-                  <th scope="col" className="col-num">
-                    件数
-                  </th>
-                  <th scope="col" className="col-num">
-                    合計食数
-                  </th>
-                  <th scope="col" className="col-num">
-                    合計金額（円）
-                  </th>
-                  <th scope="col" className="col-nowrap">
-                    明細 PDF
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {residentSummaries.map((s) => (
-                  <tr key={s.residentId} className={s.unpricedCount > 0 ? "row-warn" : undefined}>
-                    <td>
+          <>
+            <div className="table-wrap desktop-only">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th scope="col">利用者名</th>
+                    <th scope="col" className="col-num">
+                      件数
+                    </th>
+                    <th scope="col" className="col-num">
+                      合計食数
+                    </th>
+                    <th scope="col" className="col-num">
+                      合計金額（円）
+                    </th>
+                    <th scope="col" className="col-nowrap">
+                      明細 PDF
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {residentSummaries.map((s) => (
+                    <tr key={s.residentId} className={s.unpricedCount > 0 ? "row-warn" : undefined}>
+                      <td>
+                        <Link className="link" href={`/residents/${s.residentId}`}>
+                          {s.residentName}
+                        </Link>{" "}
+                        様
+                      </td>
+                      <td className="col-num">{s.count} 件</td>
+                      <td className="col-num">{s.totalMeals > 0 ? `${s.totalMeals} 食` : "—"}</td>
+                      <td className="col-num">
+                        <strong>{formatYen(s.totalYen)}</strong>
+                        {s.unpricedCount > 0 ? (
+                          <span className="badge warn" style={{ marginLeft: "0.45rem" }}>
+                            金額未入力 {s.unpricedCount} 件
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="col-nowrap">
+                        <a
+                          className="button secondary small"
+                          href={`/requests/cancellation-fees/pdf?month=${month}&residentId=${s.residentId}`}
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          明細 PDF
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">合計（{residentSummaries.length} 名）</th>
+                    <th className="col-num">{totalIncurredCount} 件</th>
+                    <th className="col-num">{totalIncurredMeals > 0 ? `${totalIncurredMeals} 食` : "—"}</th>
+                    <th className="col-num">{formatYen(totalIncurredYen)}</th>
+                    <th />
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div className="mobile-card-list mobile-only">
+              {residentSummaries.map((s) => (
+                <article
+                  key={s.residentId}
+                  className={`mobile-card${s.unpricedCount > 0 ? " is-warn" : ""}`}
+                >
+                  <div className="mobile-card-head">
+                    <div className="mobile-card-title">
                       <Link className="link" href={`/residents/${s.residentId}`}>
                         {s.residentName}
                       </Link>{" "}
                       様
-                    </td>
-                    <td className="col-num">{s.count} 件</td>
-                    <td className="col-num">{s.totalMeals > 0 ? `${s.totalMeals} 食` : "—"}</td>
-                    <td className="col-num">
-                      <strong>{formatYen(s.totalYen)}</strong>
-                      {s.unpricedCount > 0 ? (
-                        <span className="badge warn" style={{ marginLeft: "0.45rem" }}>
-                          金額未入力 {s.unpricedCount} 件
-                        </span>
-                      ) : null}
-                    </td>
-                    <td className="col-nowrap">
-                      <a
-                        className="button secondary small"
-                        href={`/requests/cancellation-fees/pdf?month=${month}&residentId=${s.residentId}`}
-                        target="_blank"
-                        rel="noopener"
-                      >
-                        明細 PDF
-                      </a>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row">合計（{residentSummaries.length} 名）</th>
-                  <th className="col-num">{totalIncurredCount} 件</th>
-                  <th className="col-num">{totalIncurredMeals > 0 ? `${totalIncurredMeals} 食` : "—"}</th>
-                  <th className="col-num">{formatYen(totalIncurredYen)}</th>
-                  <th />
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+                    </div>
+                    <strong className="num">{formatYen(s.totalYen)}</strong>
+                  </div>
+
+                  <div className="mobile-card-grid">
+                    <div className="mobile-card-kv">
+                      <span className="muted">件数</span>
+                      <span className="num">{s.count} 件</span>
+                    </div>
+                    <div className="mobile-card-kv">
+                      <span className="muted">合計食数</span>
+                      <span className="num">{s.totalMeals > 0 ? `${s.totalMeals} 食` : "—"}</span>
+                    </div>
+                  </div>
+
+                  {s.unpricedCount > 0 ? (
+                    <div className="mobile-card-row">
+                      <span className="badge warn">未入力 {s.unpricedCount} 件</span>
+                    </div>
+                  ) : null}
+
+                  <div className="mobile-card-actions">
+                    <a
+                      className="button secondary small mobile-full-btn"
+                      href={`/requests/cancellation-fees/pdf?month=${month}&residentId=${s.residentId}`}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      明細 PDF
+                    </a>
+                  </div>
+                </article>
+              ))}
+
+              <div className="mobile-card" style={{ background: "var(--surface-subtle)" }}>
+                <div className="mobile-card-head">
+                  <span className="mobile-card-title">合計（{residentSummaries.length} 名）</span>
+                  <strong className="num">{formatYen(totalIncurredYen)}</strong>
+                </div>
+                <div className="mobile-card-meta num">
+                  {totalIncurredCount} 件 ／ {totalIncurredMeals > 0 ? `${totalIncurredMeals} 食` : "—"}
+                </div>
+              </div>
+            </div>
+          </>
         )}
       </section>
 

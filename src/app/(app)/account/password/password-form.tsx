@@ -68,7 +68,7 @@ export function PasswordForm() {
         />
       </div>
       <div>
-        <button className="button" type="submit" disabled={pending}>
+        <button className="button mobile-full-btn" type="submit" disabled={pending}>
           {pending ? "変更しています…" : "パスワードを変更する"}
         </button>
       </div>

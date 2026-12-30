@@ -57,11 +57,11 @@ export default async function HomePage() {
         </div>
         <div className="page-actions">
           {canSubmit ? (
-            <Link className="button" href="/requests/new">
+            <Link className="button mobile-full-btn" href="/requests/new">
               {terms.request}を入力
             </Link>
           ) : null}
-          <Link className="button secondary" href="/kitchen">
+          <Link className="button secondary mobile-full-btn" href="/kitchen">
             今日の{terms.instruction}へ
           </Link>
         </div>

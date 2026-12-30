@@ -33,7 +33,7 @@ export type RequestReviewPanelProps = ApproveModeProps | EditModeProps;
 function SubmitButton({
   label,
   pendingLabel,
-  className = "button",
+  className = "button mobile-full-btn",
 }: {
   label: string;
   pendingLabel: string;
@@ -310,7 +310,7 @@ function EditCancellationFeeForm({
         </div>
 
         <div className="fee-edit-submit">
-          <SubmitButton label="記録を保存" pendingLabel="保存中…" className="button small" />
+          <SubmitButton label="記録を保存" pendingLabel="保存中…" className="button small mobile-full-btn" />
         </div>
       </form>
     </details>

@@ -322,7 +322,7 @@ function StaplePortionsSection({ m, canEdit, instruction }: { m: Masters; canEdi
         </div>
         {canEdit ? (
           <div>
-            <button className="button" type="submit">
+            <button className="button mobile-full-btn" type="submit">
               提供量を保存
             </button>
           </div>

@@ -51,6 +51,8 @@ export function RequestEntryForm({
   today,
   now,
   deadline,
+  initialResidentId,
+  initialCategory,
 }: {
   residents: ResidentChoice[];
   residentDietDefaults: Record<string, DietFieldDefaults>;
@@ -63,18 +65,20 @@ export function RequestEntryForm({
   now: string;
   /** 施設の、締切の設定 */
   deadline: DeadlineSettings;
+  initialResidentId?: string;
+  initialCategory?: EntryCategory;
 }) {
   const uid = useId();
   const terms = useTerms();
   const [state, formAction, pending] = useActionState(submitRequestAction, initial);
-  const [category, setCategory] = useState<EntryCategory>("diet");
+  const [category, setCategory] = useState<EntryCategory>(initialCategory ?? "diet");
   // 食箋・おやつの変更: ずっと（基本の変更）／期間限定
   const [period, setPeriod] = useState<EntryPeriod>("permanent");
   // 欠食: 始める／終了未定の欠食を終わらせる（再開）
   const [cancellationAction, setCancellationAction] = useState<CancellationAction>("start");
   // 画面の選択から、サーバーへ送る種類を決める（DB の依頼の種類は、これまでと同じ）
   const kind = entryKind(category, period, cancellationAction);
-  const [residentId, setResidentId] = useState("");
+  const [residentId, setResidentId] = useState(initialResidentId ?? "");
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState(today);
   const [indefinite, setIndefinite] = useState(false);
@@ -134,7 +138,7 @@ export function RequestEntryForm({
                   const selected = category === c;
                   return (
                     <label className="kind-card" key={c} data-selected={selected ? "true" : undefined}>
-                      <div className="kind-card-title" style={{ justifyContent: "space-between" }}>
+                      <div className="kind-card-title" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                           <input
                             type="radio"
@@ -342,7 +346,7 @@ export function RequestEntryForm({
               <input id={memoId} name="memo" type="text" placeholder="例: 入院のため" />
             </div>
 
-            <button className="button" type="submit" disabled={pending || isPast || snackEndBeforeStart} style={{ width: "100%" }}>
+            <button className="button mobile-full-btn" type="submit" disabled={pending || isPast || snackEndBeforeStart} style={{ width: "100%" }}>
               {pending ? "送信中…" : `厨房に${terms.request}を送る`}
             </button>
           </div>

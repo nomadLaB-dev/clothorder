@@ -86,7 +86,7 @@ export function DischargeForm({
         </span>
       </div>
 
-      <button className="button danger" type="submit" disabled={!confirmed || pending}>
+      <button className="button danger mobile-full-btn" type="submit" disabled={!confirmed || pending}>
         {pending ? "実行しています…" : "退所を実行する（元に戻せません）"}
       </button>
     </form>

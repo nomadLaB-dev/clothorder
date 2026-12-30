@@ -8,6 +8,7 @@ import { buildDietFieldOptions } from "@/lib/diet/options";
 import { compareRooms } from "@/lib/diet/rooms";
 import { loadMasters, loadResidentViews } from "@/lib/diet/queries";
 import { loadOpenCancellations } from "@/lib/requests/queries";
+import { ENTRY_CATEGORIES, type EntryCategory } from "@/lib/requests/entry-choice";
 import { hasMealsFrom } from "@/lib/requests/stay";
 import { loadSnackByResident } from "@/lib/snack/queries";
 import { pickSettingForDate } from "@/lib/snack/resolve";
@@ -17,19 +18,25 @@ import type { DietFieldDefaults } from "../../residents/diet-profile-fields";
 import { RequestEntryForm } from "./request-entry-form";
 import { PageTitle } from "../../page-title";
 
-export default async function NewRequestPage() {
+export default async function NewRequestPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ residentId?: string; category?: string }>;
+}) {
   const now = new Date();
   const auth = await requireAuth();
   if (!hasPermission(auth.profile.role, "submitRequest")) redirect("/requests");
   const terms = termsFor(auth.profile.role);
 
-  const [masters, views, cancellations, deadline, snackByResident] = await Promise.all([
-    loadMasters(),
-    loadResidentViews(),
-    loadOpenCancellations(),
-    loadDeadlineSettings(),
-    loadSnackByResident(),
-  ]);
+  const [{ residentId: rawResidentId, category: rawCategory }, masters, views, cancellations, deadline, snackByResident] =
+    await Promise.all([
+      searchParams,
+      loadMasters(),
+      loadResidentViews(),
+      loadOpenCancellations(),
+      loadDeadlineSettings(),
+      loadSnackByResident(),
+    ]);
 
   const today = toJstDateString(now);
   // 退所済み（もう食事を提供しない）の利用者は、選べない。食事の変更は、入所期間の中だけ受け付ける
@@ -41,6 +48,13 @@ export default async function NewRequestPage() {
     id: v.resident.id,
     label: `${v.resident.room ? `${v.resident.room} ` : ""}${v.resident.name}`,
   }));
+
+  const initialResidentId =
+    rawResidentId && residents.some((r) => r.id === rawResidentId) ? rawResidentId : undefined;
+  const initialCategory: EntryCategory =
+    rawCategory && (ENTRY_CATEGORIES as readonly string[]).includes(rawCategory)
+      ? (rawCategory as EntryCategory)
+      : "diet";
 
   const residentDietDefaults: Record<string, DietFieldDefaults> = {};
   for (const v of sortedViews) {
@@ -97,6 +111,7 @@ export default async function NewRequestPage() {
         </div>
       </div>
       <RequestEntryForm
+        key={`${initialResidentId ?? ""}:${initialCategory}`}
         residents={residents}
         residentDietDefaults={residentDietDefaults}
         residentSnackMasks={residentSnackMasks}
@@ -109,6 +124,8 @@ export default async function NewRequestPage() {
         today={today}
         now={now.toISOString()}
         deadline={deadline}
+        initialResidentId={initialResidentId}
+        initialCategory={initialCategory}
       />
     </div>
   );

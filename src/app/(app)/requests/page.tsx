@@ -74,7 +74,7 @@ export default async function RequestsPage({
         </div>
         {canSubmit ? (
           <div className="page-actions">
-            <Link className="button" href="/requests/new">
+            <Link className="button mobile-full-btn" href="/requests/new">
               {terms.request}を入力
             </Link>
           </div>
@@ -224,31 +224,33 @@ export default async function RequestsPage({
               </div>
 
               {changes ? (
-                <table className="change-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">項目</th>
-                      <th scope="col">変更前</th>
-                      <th scope="col" aria-hidden="true" />
-                      <th scope="col">変更後</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {changes.map((row) => (
-                      <tr key={row.label} className={row.changed ? "changed" : undefined}>
-                        <th scope="row">{row.label}</th>
-                        <td className="before">{row.before ?? "なし"}</td>
-                        <td className="arrow" aria-hidden="true">
-                          {row.changed ? "→" : ""}
-                        </td>
-                        <td className="after">
-                          {row.after ?? "なし"}
-                          {row.changed ? <span className="badge warn">変更</span> : null}
-                        </td>
+                <div className="table-wrap">
+                  <table className="change-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">項目</th>
+                        <th scope="col">変更前</th>
+                        <th scope="col" aria-hidden="true" />
+                        <th scope="col">変更後</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {changes.map((row) => (
+                        <tr key={row.label} className={row.changed ? "changed" : undefined}>
+                          <th scope="row">{row.label}</th>
+                          <td className="before">{row.before ?? "なし"}</td>
+                          <td className="arrow" aria-hidden="true">
+                            {row.changed ? "→" : ""}
+                          </td>
+                          <td className="after">
+                            {row.after ?? "なし"}
+                            {row.changed ? <span className="badge warn">変更</span> : null}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               ) : lines.length > 0 ? (
                 <ul className="detail">
                   {lines.map((line) => (
@@ -336,7 +338,7 @@ export default async function RequestsPage({
                 {canSubmit ? (
                   <form action={withdrawRequestAction}>
                     <input type="hidden" name="id" value={r.id} />
-                    <button className="button secondary small" type="submit" style={{ width: "100%" }}>
+                    <button className="button secondary small mobile-full-btn" type="submit" style={{ width: "100%" }}>
                       取り下げる
                     </button>
                   </form>

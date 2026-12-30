@@ -8,6 +8,7 @@ import { loadUnreadCount } from "@/lib/notifications/queries";
 import { loadPendingCount } from "@/lib/requests/queries";
 import { termsFor } from "@/lib/terms/terms";
 import { BrandLogo } from "../brand-logo";
+import { MobileNav } from "./mobile-nav";
 import { NavLinks } from "./nav-links";
 import { TermsProvider } from "./terms-context";
 
@@ -17,6 +18,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (auth.kind === "no-access") redirect("/no-access");
 
   const { profile } = auth;
+  const canSubmit = hasPermission(profile.role, "submitRequest");
+  const canRegisterResident = hasPermission(profile.role, "registerResident");
   const canSeeNotifications = hasPermission(profile.role, "viewNotifications");
   const canManageCards = hasPermission(profile.role, "manageCards");
   const canManageAccounts = hasPermission(profile.role, "manageAccounts");
@@ -29,6 +32,21 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <TermsProvider terms={termsFor(profile.role)}>
+      <MobileNav
+        role={profile.role}
+        siteName={profile.siteName}
+        displayName={profile.displayName}
+        pending={pending}
+        unread={unread}
+        canSubmit={canSubmit}
+        canRegisterResident={canRegisterResident}
+        canSeeNotifications={canSeeNotifications}
+        canManageCards={canManageCards}
+        canManageAccounts={canManageAccounts}
+        canManageSettings={canManageSettings}
+        canViewAuditLogs={canViewAuditLogs}
+      />
+
       <div className="app-shell">
         <aside className="app-sidebar">
           <div className="sidebar-brand">

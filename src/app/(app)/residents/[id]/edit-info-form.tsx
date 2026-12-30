@@ -121,7 +121,7 @@ export function EditInfoForm({
         </div>
       </div>
       <TastingField defaultChecked={resident.is_tasting} />
-      <button className="button" type="submit" disabled={pending}>
+      <button className="button mobile-full-btn" type="submit" disabled={pending}>
         {pending ? "保存中…" : "基本情報を保存する"}
       </button>
     </form>

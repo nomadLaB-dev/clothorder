@@ -87,7 +87,7 @@ export default async function ResidentsPage({
             </Link>
           ) : null}
           {hasPermission(auth.profile.role, "registerResident") ? (
-            <Link className="button" href="/residents/new">
+            <Link className="button mobile-full-btn" href="/residents/new">
               利用者を登録
             </Link>
           ) : null}

@@ -277,6 +277,108 @@ export function KitchenRoster({
     );
   };
 
+  // スマホ表示用の 1 人ぶんカード（部屋順・階別のどちらからも使う）
+  const renderMobileCard = (row: PlatingRosterRow) => {
+    const slotCancelled = !showSnack && visibleSlots.some((s) => row.meals[s]?.cancelled);
+    const slotIssue = !showSnack && visibleSlots.some((s) => Boolean(row.meals[s]?.issue));
+    const cardState = row.hasIssue
+      ? " is-danger"
+      : row.allergyStatus === "unconfirmed"
+        ? " is-warn"
+        : "";
+    const hasAllergy =
+      row.allergyStatus === "present" ||
+      row.allergyStatus === "unconfirmed" ||
+      Boolean(row.allergyNote);
+    const showRestrictions = row.restrictions.length > 0;
+
+    return (
+      <article key={row.residentId} className={`mobile-card${cardState}`}>
+        <div className="mobile-card-head">
+          <div className="mobile-card-title">
+            <span className="num" style={{ marginRight: "0.4rem" }}>
+              {row.room ?? "—"}
+              {row.floor !== null ? (
+                <span className="muted" style={{ fontWeight: 500, fontSize: "0.84rem" }}>
+                  （{formatFloor(row.floor)}）
+                </span>
+              ) : null}
+            </span>
+            <Link className="link" href={`/residents/${row.residentId}`}>
+              {row.name}
+            </Link>
+          </div>
+          <div className="tags">
+            {slotIssue ? <span className="badge danger">食箋不完全</span> : null}
+            {slotCancelled ? <span className="badge off">欠食</span> : null}
+            {!showSnack && row.hasMealDiff ? <span className="badge info">食事違い</span> : null}
+          </div>
+        </div>
+
+        {hasAllergy || showRestrictions ? (
+          <div className="mobile-card-row">
+            <div className="tags">
+              {row.allergyStatus === "present" ? (
+                row.allergens.map((name) => (
+                  <span className="badge danger" key={name}>
+                    {name}
+                  </span>
+                ))
+              ) : row.allergyStatus === "unconfirmed" ? (
+                <span className="badge warn">
+                  アレルギー{ALLERGY_STATUS_LABELS.unconfirmed}
+                </span>
+              ) : null}
+              {row.restrictions.map((r) => (
+                <span className="badge" key={r}>
+                  {r}
+                </span>
+              ))}
+            </div>
+            {row.allergyNote ? <div className="mobile-card-meta">{row.allergyNote}</div> : null}
+          </div>
+        ) : null}
+
+        {showSnack ? (
+          <div className="mobile-card-row">
+            <span className="muted">おやつ</span>
+            {row.snack ? (
+              <span className="badge ok">あり</span>
+            ) : (
+              <span className="muted">なし</span>
+            )}
+          </div>
+        ) : (
+          <div
+            className="mobile-card-grid"
+            style={visibleSlots.length === 1 ? { gridTemplateColumns: "1fr" } : undefined}
+          >
+            {visibleSlots.map((slot) => (
+              <div className="mobile-card-kv" key={slot}>
+                <span className="muted">{MEAL_LABELS[slot]}食</span>
+                <SlotCell info={row.meals[slot]} highlightDiff={row.hasMealDiff} />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {showCardCols && row.cardNote ? (
+          <div className="mobile-card-kv">
+            <span className="muted">食札特記</span>
+            <span style={{ color: "var(--danger)", fontWeight: 700 }}>{row.cardNote}</span>
+          </div>
+        ) : null}
+
+        {showCardCols && row.utensils.length > 0 ? (
+          <div className="mobile-card-kv">
+            <span className="muted">食具</span>
+            <span>{row.utensils.join("・")}</span>
+          </div>
+        ) : null}
+      </article>
+    );
+  };
+
   return (
     <section className="card stack-sm">
       <div className="page-head">
@@ -400,52 +502,68 @@ export function KitchenRoster({
             : "条件に一致する利用者はいません。"}
         </p>
       ) : (
-        <div className="table-wrap grow">
-          <table className="table">
-            <thead>
-              <tr>
-                <th className="col-nowrap">部屋</th>
-                <th className="col-nowrap">氏名</th>
-                <th>アレルギー・制限</th>
-                {split
-                  ? visibleSlots.length > 0 && (
+        <>
+          <div className="table-wrap grow desktop-only">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th className="col-nowrap">部屋</th>
+                  <th className="col-nowrap">氏名</th>
+                  <th>アレルギー・制限</th>
+                  {split
+                    ? visibleSlots.length > 0 && (
+                        <>
+                          <th>主食</th>
+                          <th>副食</th>
+                          <th>汁物</th>
+                        </>
+                      )
+                    : visibleSlots.map((slot) => <th key={slot}>{MEAL_LABELS[slot]}食</th>)}
+                  {showSnack ? <th className="col-nowrap">おやつ</th> : null}
+                  {showCardCols ? (
+                    split ? (
                       <>
-                        <th>主食</th>
-                        <th>副食</th>
-                        <th>汁物</th>
+                        <th>食札特記</th>
+                        <th>食具</th>
                       </>
+                    ) : (
+                      <th>食札特記・食具</th>
                     )
-                  : visibleSlots.map((slot) => <th key={slot}>{MEAL_LABELS[slot]}食</th>)}
-                {showSnack ? <th className="col-nowrap">おやつ</th> : null}
-                {showCardCols ? (
-                  split ? (
-                    <>
-                      <th>食札特記</th>
-                      <th>食具</th>
-                    </>
-                  ) : (
-                    <th>食札特記・食具</th>
-                  )
-                ) : null}
-              </tr>
-            </thead>
-            <tbody>
-              {sort === "floor"
-                ? floorGroups.map((group) => (
-                    <Fragment key={group.floor ?? "none"}>
-                      <tr className="roster-floor-row">
-                        <th scope="colgroup" colSpan={columnCount}>
-                          {group.floor === null ? "階なし" : formatFloor(group.floor)}
-                          <span className="muted num">（{group.rows.length} 人）</span>
-                        </th>
-                      </tr>
-                      {group.rows.map(renderRow)}
-                    </Fragment>
-                  ))
-                : ordered.map(renderRow)}
-            </tbody>
-          </table>
-        </div>
+                  ) : null}
+                </tr>
+              </thead>
+              <tbody>
+                {sort === "floor"
+                  ? floorGroups.map((group) => (
+                      <Fragment key={group.floor ?? "none"}>
+                        <tr className="roster-floor-row">
+                          <th scope="colgroup" colSpan={columnCount}>
+                            {group.floor === null ? "階なし" : formatFloor(group.floor)}
+                            <span className="muted num">（{group.rows.length} 人）</span>
+                          </th>
+                        </tr>
+                        {group.rows.map(renderRow)}
+                      </Fragment>
+                    ))
+                  : ordered.map(renderRow)}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mobile-card-list mobile-only">
+            {sort === "floor"
+              ? floorGroups.map((group) => (
+                  <Fragment key={group.floor ?? "none"}>
+                    <div className="mobile-floor-heading">
+                      {group.floor === null ? "階なし" : formatFloor(group.floor)}
+                      <span className="muted num">（{group.rows.length} 人）</span>
+                    </div>
+                    {group.rows.map(renderMobileCard)}
+                  </Fragment>
+                ))
+              : ordered.map(renderMobileCard)}
+          </div>
+        </>
       )}
     </section>
   );
